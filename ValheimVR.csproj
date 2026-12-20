@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>ValheimVR</AssemblyName>
+    <RootNamespace>ValheimVR</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- Override with: dotnet build -p:ValheimDir="/path/to/Valheim" -->
+    <ValheimDir Condition="'$(ValheimDir)' == '' and '$(OS)' != 'Windows_NT'">$(HOME)/.local/share/Steam/steamapps/common/Valheim</ValheimDir>
+    <ValheimDir Condition="'$(ValheimDir)' == ''">C:/Program Files (x86)/Steam/steamapps/common/Valheim</ValheimDir>
+    <ManagedDir>$(ValheimDir)/valheim_Data/Managed</ManagedDir>
+    <!-- Prefer BepInEx's publicized copy; fall back to the stock one (this plugin only needs public members). -->
+    <ValheimAsm>$(ManagedDir)/publicized_assemblies/assembly_valheim_publicized.dll</ValheimAsm>
+    <ValheimAsm Condition="!Exists('$(ValheimAsm)')">$(ManagedDir)/assembly_valheim.dll</ValheimAsm>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- BepInEx + Harmony (installed by BepInExPack_Valheim) -->
+    <Reference Include="BepInEx"><HintPath>$(ValheimDir)/BepInEx/core/BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(ValheimDir)/BepInEx/core/0Harmony.dll</HintPath><Private>false</Private></Reference>
+
+    <!-- Valheim's own code -->
+    <Reference Include="assembly_valheim"><HintPath>$(ValheimAsm)</HintPath><Private>false</Private></Reference>
+
+    <!-- Other Valheim assemblies (ZInput lives in one of these in current versions). Only added if present. -->
+    <Reference Include="assembly_utils" Condition="Exists('$(ManagedDir)/assembly_utils.dll')"><HintPath>$(ManagedDir)/assembly_utils.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="assembly_guiutils" Condition="Exists('$(ManagedDir)/assembly_guiutils.dll')"><HintPath>$(ManagedDir)/assembly_guiutils.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="assembly_postprocessing" Condition="Exists('$(ManagedDir)/assembly_postprocessing.dll')"><HintPath>$(ManagedDir)/assembly_postprocessing.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="gui_framework" Condition="Exists('$(ManagedDir)/gui_framework.dll')"><HintPath>$(ManagedDir)/gui_framework.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.InputSystem" Condition="Exists('$(ManagedDir)/Unity.InputSystem.dll')"><HintPath>$(ManagedDir)/Unity.InputSystem.dll</HintPath><Private>false</Private></Reference>
+
+    <!-- Unity -->
+    <Reference Include="UnityEngine"><HintPath>$(ManagedDir)/UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(ManagedDir)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(ManagedDir)/UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(ManagedDir)/UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(ManagedDir)/UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.VideoModule"><HintPath>$(ManagedDir)/UnityEngine.VideoModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(ManagedDir)/Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AnimationModule"><HintPath>$(ManagedDir)/UnityEngine.AnimationModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(ManagedDir)/UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- Missing references normally only warn, then you get confusing CS0246 errors. Fail early with a clear message instead. -->
+  <Target Name="CheckGamePaths" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(ValheimDir)/BepInEx/core/BepInEx.dll')" Text="BepInEx.dll not found under ValheimDir='$(ValheimDir)'. Check the path and that BepInExPack_Valheim is installed." />
+    <Error Condition="!Exists('$(ValheimAsm)')" Text="assembly_valheim.dll not found at '$(ValheimAsm)'. Check ValheimDir ('$(ValheimDir)')." />
+    <Message Importance="high" Text="Using Valheim assembly: $(ValheimAsm)" />
+  </Target>
+
+  <!-- Copy the plugin + SteamVR action manifest into BepInEx/plugins after each build -->
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="Exists('$(ValheimDir)/BepInEx/plugins')">
+    <Copy SourceFiles="$(OutputPath)ValheimVR.dll" DestinationFolder="$(ValheimDir)/BepInEx/plugins/ValheimVR" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/actions.json;$(MSBuildProjectDirectory)/bindings_knuckles.json" DestinationFolder="$(ValheimDir)/BepInEx/plugins/ValheimVR" />
+  </Target>
+
+</Project>

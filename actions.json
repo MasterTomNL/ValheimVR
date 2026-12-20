@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "minor_version": 0,
+  "actions": [
+    { "name": "/actions/main/in/move",             "requirement": "mandatory", "type": "vector2" },
+    { "name": "/actions/main/in/turn",             "requirement": "mandatory", "type": "vector2" },
+    { "name": "/actions/main/in/attack",           "requirement": "mandatory", "type": "boolean" },
+    { "name": "/actions/main/in/secondary_attack", "requirement": "optional",  "type": "boolean" },
+    { "name": "/actions/main/in/block",            "requirement": "mandatory", "type": "boolean" },
+    { "name": "/actions/main/in/jump",             "requirement": "mandatory", "type": "boolean" },
+    { "name": "/actions/main/in/use",              "requirement": "mandatory", "type": "boolean" },
+    { "name": "/actions/main/in/inventory",        "requirement": "suggested", "type": "boolean" },
+    { "name": "/actions/main/in/menu",             "requirement": "suggested", "type": "boolean" },
+    { "name": "/actions/main/in/map",              "requirement": "optional",  "type": "boolean" },
+    { "name": "/actions/main/in/crouch",           "requirement": "optional",  "type": "boolean" },
+    { "name": "/actions/main/in/run",              "requirement": "optional",  "type": "boolean" },
+    { "name": "/actions/main/in/pad_right",        "requirement": "optional",  "type": "vector2" },
+    { "name": "/actions/main/in/pad_left",         "requirement": "optional",  "type": "vector2" },
+    { "name": "/actions/main/in/grip_left",        "requirement": "optional",  "type": "boolean" },
+    { "name": "/actions/main/in/grip_right",       "requirement": "optional",  "type": "boolean" },
+    { "name": "/actions/main/in/aim_left",         "requirement": "mandatory", "type": "pose" },
+    { "name": "/actions/main/in/aim_right",        "requirement": "mandatory", "type": "pose" },
+    { "name": "/actions/main/in/skeleton_left",    "requirement": "optional",  "type": "skeleton", "skeleton": "/skeleton/hand/left" },
+    { "name": "/actions/main/in/skeleton_right",   "requirement": "optional",  "type": "skeleton", "skeleton": "/skeleton/hand/right" },
+    { "name": "/actions/main/out/haptic_left",     "requirement": "optional",  "type": "vibration" },
+    { "name": "/actions/main/out/haptic_right",    "requirement": "optional",  "type": "vibration" }
+  ],
+  "action_sets": [
+    { "name": "/actions/main", "usage": "leftright" }
+  ],
+  "default_bindings": [
+    { "controller_type": "knuckles", "binding_url": "bindings_knuckles.json" }
+  ],
+  "localization": [
+    {
+      "language_tag": "en_US",
+      "/actions/main": "Gameplay",
+      "/actions/main/in/move": "Move",
+      "/actions/main/in/turn": "Turn (x) / Hotbar & scroll (y)",
+      "/actions/main/in/attack": "Attack / UI click (right)",
+      "/actions/main/in/secondary_attack": "Secondary attack / build menu / UI right-click",
+      "/actions/main/in/block": "Block / remove piece / UI click (left)",
+      "/actions/main/in/jump": "Jump",
+      "/actions/main/in/use": "Interact",
+      "/actions/main/in/inventory": "Inventory",
+      "/actions/main/in/menu": "Pause menu",
+      "/actions/main/in/map": "Map",
+      "/actions/main/in/crouch": "Crouch",
+      "/actions/main/in/run": "Run",
+      "/actions/main/in/pad_right": "Rotate building piece (swipe)",
+      "/actions/main/in/pad_left": "Building: snap point (swipe up/down), free placement (rest thumb on the pad)",
+      "/actions/main/in/grip_left": "Grab (left)",
+      "/actions/main/in/grip_right": "Grab (right) / draw bow string",
+      "/actions/main/in/aim_left": "Left hand pose",
+      "/actions/main/in/aim_right": "Right hand pose",
+      "/actions/main/in/skeleton_left": "Left hand skeleton",
+      "/actions/main/in/skeleton_right": "Right hand skeleton",
+      "/actions/main/out/haptic_left": "Left haptics",
+      "/actions/main/out/haptic_right": "Right haptics"
+    }
+  ]
+}
