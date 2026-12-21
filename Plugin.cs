@@ -16,7 +16,7 @@ namespace ValheimVR
     {
         public const string Guid = "local.valheimvr";
         public const string Name = "ValheimVR";
-        public const string Version = "0.8.2";
+        public const string Version = "0.9.0";
 
         internal static Plugin Instance;
         internal static ManualLogSource Log;
@@ -44,6 +44,8 @@ namespace ValheimVR
 
         internal static ConfigEntry<float> UiDistance;
         internal static ConfigEntry<float> MirrorZoom;
+        internal static ConfigEntry<SpectatorMode> Spectator;
+        internal static ConfigEntry<float> SpectatorSmoothing, SpectatorFov, SpectatorDistance, SpectatorHeight, SpectatorSide;
         internal static ConfigEntry<float> UiInventoryDistance;
         internal static ConfigEntry<float> UiWidth;
         internal static ConfigEntry<float> UiMenuWidth;
@@ -157,6 +159,15 @@ namespace ValheimVR
 
             MenuFollowAngle = Config.Bind("UI", "MenuFollowAngle", 70f, "In menus, the panel re-centres when you look further than this many degrees away from it.");
             MirrorZoom = Config.Bind("Rendering", "MirrorZoom", 1f, "Zoom of the game window on your monitor (1 = whole left-eye image). Higher shows the middle of your view bigger, e.g. for screenshots. F9 cycles 1x/1.5x/2x/3x in game. The headset is not affected.");
+            Spectator = Config.Bind("Spectator", "Mode", ValheimVR.SpectatorMode.Off,
+                "What the game window on your monitor shows (for recording/streaming; the headset is not affected). " +
+                "Off = your left eye. Smooth = your view with head shake smoothed out and a level horizon. " +
+                "ThirdPerson = a camera behind you that shows your whole character. F10 cycles in game. Smooth/ThirdPerson cost some GPU (one extra render).");
+            SpectatorSmoothing = Config.Bind("Spectator", "Smoothing", 0.25f, "How slowly the monitor camera follows your head turns (seconds). Higher = calmer, but lags more.");
+            SpectatorFov = Config.Bind("Spectator", "FieldOfView", 70f, "Vertical field of view of the monitor camera (degrees).");
+            SpectatorDistance = Config.Bind("Spectator", "Distance", 2.2f, "ThirdPerson: how far behind your head the camera is (metres).");
+            SpectatorHeight = Config.Bind("Spectator", "Height", 0.35f, "ThirdPerson: how far above your head the camera is (metres).");
+            SpectatorSide = Config.Bind("Spectator", "Side", 0.5f, "ThirdPerson: sideways offset (metres, positive = over your right shoulder).");
             MonitorPostProcessing = Config.Bind("Rendering", "MonitorPostProcessing", false,
                 "Keep Valheim's post-processing on the (invisible) flat game camera. Off saves GPU time; the headset view doesn't use it anyway.");
             PerfLog = Config.Bind("Debug", "PerfLog", true, "Log VR frame-rate statistics every 10 seconds.");
@@ -213,7 +224,7 @@ namespace ValheimVR
                 "Half-Life: Alyx style: hide your whole character (body, hands, clothes, armour). Only held weapons/tools/shields stay visible and follow your controllers. " +
                 "Off = show the body with the options below (HideTorso, HideChestArmor, HideHead).");
             BodyShadow = Config.Bind("Body", "BodyShadow", false, "With HideBody: keep your character's shadow on the ground.");
-            ShowFeet = Config.Bind("Body", "ShowFeet", true, "With HideBody: still show your lower legs and feet (with leg armour and boots), so you can see where you stand.");
+            ShowFeet = Config.Bind("Body", "ShowFeet", false, "With HideBody: still show your lower legs and feet (with leg armour and boots), so you can see where you stand.");
             HideTorso = Config.Bind("Body", "HideTorso", true, "Don't draw your character's torso (chest, belly, neck, shoulders). Arms, hands and legs stay.");
             ShowAttackAnimations = Config.Bind("Body", "ShowAttackAnimations", true, "Trigger attacks play the game's swing animation (arms leave the controllers briefly).");
             BowRotationOffset = Config.Bind("Body", "BowRotationOffset", Vector3.zero, "Extra rotation of the left hand while holding a bow (Euler degrees), on top of IKHandRotationOffset.");

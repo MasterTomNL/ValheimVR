@@ -39,7 +39,7 @@ namespace ValheimVR
         /// <summary>World direction of the right hand's thumb side, or zero if unknown.</summary>
         public static Vector3 RightThumbDir => rightArm.valid && rightArm.hand != null ? rightArm.hand.TransformDirection(rightArm.thumbSideLocal) : Vector3.zero;
 
-        public static void Reset() { boundPlayer = null; leftArm.valid = rightArm.valid = false; hiddenGear.Clear(); hiddenBody.Clear(); feetRenderers.Clear(); legBones = null; bodyScan = 0f; weight = 1f; trimmedFor = null; BodyHidden = false; }
+        public static void Reset() { boundPlayer = null; leftArm.valid = rightArm.valid = false; hiddenGear.Clear(); hiddenBody.Clear(); feetRenderers.Clear(); legBones = null; bodyScan = 0f; lightHelmet = null; helmetLights = new Light[0]; weight = 1f; trimmedFor = null; BodyHidden = false; }
 
         /// <summary>True when the torso couldn't be cut out and the whole body is hidden instead (simple VR hands are shown then).</summary>
         public static bool BodyHidden { get; private set; }
@@ -128,6 +128,7 @@ namespace ValheimVR
         /// <summary>Call after animation, before rendering.</summary>
         public static void Update(Player p, VRManager vr)
         {
+            AimHelmetLights(p, vr);
             if (Plugin.HideBody.Value) { HideWholeBody(p); if (Plugin.ShowFeet.Value) UpdateFeet(p); }
             else { HideTorsoGear(p); TrimTorso(p); }
             if (!Plugin.IKArms.Value || p.IsDead()) return;
@@ -287,6 +288,57 @@ namespace ValheimVR
         static readonly System.Collections.Generic.List<SkinnedMeshRenderer> feetRenderers = new System.Collections.Generic.List<SkinnedMeshRenderer>();
         static readonly System.Collections.Generic.Dictionary<Mesh, Mesh> feetMeshes = new System.Collections.Generic.Dictionary<Mesh, Mesh>();   // original -> legs-only copy (null: nothing to show)
         static readonly System.Collections.Generic.HashSet<Mesh> feetCopies = new System.Collections.Generic.HashSet<Mesh>();
+        static readonly System.Collections.Generic.Dictionary<Mesh, Mesh> copyToOriginal = new System.Collections.Generic.Dictionary<Mesh, Mesh>();
+
+        // ---- Third-person monitor camera (VRSpectator): show the whole character for that one render, then hide it again.
+        struct SavedRenderer { public Renderer r; public bool off; public UnityEngine.Rendering.ShadowCastingMode shadow; public Mesh mesh; }
+        static readonly System.Collections.Generic.List<Renderer> specScan = new System.Collections.Generic.List<Renderer>();
+        static readonly System.Collections.Generic.List<SavedRenderer> specSaved = new System.Collections.Generic.List<SavedRenderer>();
+        static Transform specHead;
+        static Vector3 specHeadScale;
+
+        public static void BeginSpectatorRender(Player p)
+        {
+            specSaved.Clear();
+            specHead = null;
+            var visual = p.GetVisual();
+            if (visual == null) return;
+            visual.GetComponentsInChildren(true, specScan);
+            foreach (var r in specScan)
+            {
+                if (r == null || !(r is SkinnedMeshRenderer || r is MeshRenderer)) continue;
+                var smr = r as SkinnedMeshRenderer;
+                var saved = new SavedRenderer { r = r, off = r.forceRenderingOff, shadow = r.shadowCastingMode, mesh = smr != null ? smr.sharedMesh : null };
+                specSaved.Add(saved);
+                if (r.name == ShadowTwinName) { r.forceRenderingOff = true; continue; }   // the real body is drawn now
+                r.forceRenderingOff = false;
+                if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly || r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off)
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                if (smr != null && saved.mesh != null)
+                {
+                    if (copyToOriginal.TryGetValue(saved.mesh, out var orig)) smr.sharedMesh = orig;
+                    else if (saved.mesh == trimmedMesh && trimmedFor != null) smr.sharedMesh = trimmedFor;
+                }
+            }
+            // VRManager shrinks the head bone so it doesn't fill your view; the camera behind you should see it.
+            var anim = CharAnimator(p);
+            specHead = anim != null && anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.Head) : null;
+            if (specHead != null) { specHeadScale = specHead.localScale; specHead.localScale = Vector3.one; }
+        }
+
+        public static void EndSpectatorRender()
+        {
+            foreach (var s in specSaved)
+            {
+                if (s.r == null) continue;
+                s.r.forceRenderingOff = s.off;
+                s.r.shadowCastingMode = s.shadow;
+                if (s.r is SkinnedMeshRenderer smr && s.mesh != null) smr.sharedMesh = s.mesh;
+            }
+            specSaved.Clear();
+            if (specHead != null) specHead.localScale = specHeadScale;
+            specHead = null;
+        }
         static Transform[] legBones;   // left/right lower leg (their children are the feet and toes)
         static bool loggedFeet;
 
@@ -316,7 +368,7 @@ namespace ValheimVR
                 {
                     copy = TrimToLowerLegs(r, mesh);
                     feetMeshes[mesh] = copy;
-                    if (copy != null) feetCopies.Add(copy);
+                    if (copy != null) { feetCopies.Add(copy); copyToOriginal[copy] = mesh; }
                 }
                 if (copy == null)
                 {
@@ -425,6 +477,30 @@ namespace ValheimVR
                 HideOne(HelmetItem(vis));
                 HideOne(HairItem(vis));
                 HideOne(BeardItem(vis));
+            }
+        }
+
+        // Helmets with a lamp (Dverger circlet): the light hangs off the head bone, which only roughly follows the look
+        // direction. Aim it along the HMD instead, from the forehead.
+        static GameObject lightHelmet;
+        static Light[] helmetLights = new Light[0];
+
+        static void AimHelmetLights(Player p, VRManager vr)
+        {
+            var vis = VisEq(p);
+            var helmet = vis != null ? HelmetItem(vis) : null;
+            if (helmet != lightHelmet)
+            {
+                lightHelmet = helmet;
+                helmetLights = helmet != null ? helmet.GetComponentsInChildren<Light>(true) : new Light[0];
+            }
+            if (helmetLights.Length == 0 || vr.Head == null) return;
+            var head = vr.Head;
+            Vector3 pos = head.position + head.up * 0.07f + head.forward * 0.05f;
+            foreach (var l in helmetLights)
+            {
+                if (l == null) continue;
+                l.transform.SetPositionAndRotation(pos, head.rotation);
             }
         }
 

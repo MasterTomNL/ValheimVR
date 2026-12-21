@@ -328,6 +328,14 @@ namespace ValheimVR
                 cam.Render();
             }
 
+            // Monitor view for recording (Smooth / ThirdPerson), same culling as the eyes.
+            VRSpectator.HandleHotkey();
+            {
+                int overlay = 1 << VRCinema.OverlayLayer;
+                VRSpectator.Render(this, gameCam, player, VRCinema.Active ? overlay : (monitorCamMask | overlay),
+                                   VRCinema.Active ? CameraClearFlags.SolidColor : clear, far);
+            }
+
             QualitySettings.shadowDistance = savedShadow;
             QualitySettings.lodBias = savedLod;
             renderWatch.Stop();
@@ -616,14 +624,14 @@ namespace ValheimVR
             }
         }
 
-        // Mirror the left eye (plus the UI layer) onto the monitor.
+        // Mirror the left eye (or the spectator camera) onto the monitor.
         void OnGUI()
         {
             if (!Active || eyeRTs[0] == null || Event.current.type != EventType.Repaint) return;
-            var r = new Rect(0, 0, Screen.width, Screen.height);
-            DrawMirror(eyeRTs[0]);
-            if (VRUI.Instance != null && VRUI.Instance.Texture != null)
-                GUI.DrawTexture(r, VRUI.Instance.Texture, ScaleMode.StretchToFill, true);
+            // Menus float in the world, so both views already show them as you see them in VR (no flat copy on top).
+            var spec = VRSpectator.Texture;
+            if (spec != null) GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), spec, ScaleMode.StretchToFill, false);
+            else DrawMirror(eyeRTs[0]);
         }
 
         // ---- Monitor zoom (screenshots): show the middle of the left eye, filling the window. Headset unaffected.

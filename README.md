@@ -4,7 +4,7 @@
 tracking, physical melee, a real two-handed bow, hand-aimed building, and a HUD that lives on your wrists like a
 watch, so there's nothing stuck to your face.
 
-Version 0.8.2 - made for Valheim 1.0.31.
+Version 0.9.0 - made for Valheim 1.0.31.
 
 ---
 
@@ -54,6 +54,12 @@ Version 0.8.2 - made for Valheim 1.0.31.
 - Duck in real life to crouch/sneak.
 - On ships, your view turns with the ship so the deck stays still around you.
 - Riding (lox): drive with the left stick (forward = walk, click it to run, back = reverse, sideways = steer / turn on the spot, let go = stop) while you look around freely; your view turns with the animal.
+
+**Recording and streaming**
+- The game window on your monitor can show a calmer view than your headset: your own view with the head shake
+  smoothed out and a level horizon, or a third-person camera behind you that shows your whole character. Press
+  **F10** in game to switch between your left eye, the smooth view and third person. The headset is not affected.
+- **F9** zooms the left-eye view on the monitor (1x / 1.5x / 2x / 3x).
 
 ---
 
@@ -163,6 +169,9 @@ changing it. The most useful settings:
 | `[UI] ShipHudDistance` | 0.25 | How far the mast indicator sits out from the mast towards you (metres) |
 | `[UI] ShipHudHeight` | -0.1 | Height of the mast indicator's centre relative to your eyes (metres, negative = lower) |
 | `[UI] ShipHudSizeDistance` | 3 | Beyond this distance (metres) the mast indicator grows, so it's just as readable on bigger ships (0 = fixed size) |
+| `[Spectator] Mode` | Off | What the monitor shows: Off (your left eye), Smooth or ThirdPerson. F10 switches in game. Smooth/ThirdPerson cost some GPU |
+| `[Spectator] Smoothing` / `FieldOfView` | 0.25 / 70 | How calmly the monitor camera follows your head (seconds), and its field of view |
+| `[Spectator] Distance` / `Height` / `Side` | 2.2 / 0.35 / 0.5 | Third-person camera position behind your head (metres) |
 | `[UI] VRHud` | true | Wrist HUDs (false = the original flat HUD on the panel) |
 | `[Rendering] RenderScale` | 1.0 | Resolution scale; the biggest performance setting |
 | `[Rendering] ShadowDistance` | 0 | Shadow distance in the headset (0 = game setting; 40-60 saves a lot) |
