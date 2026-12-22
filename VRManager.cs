@@ -667,7 +667,25 @@ namespace ValheimVR
             GUI.DrawTextureWithTexCoords(dst, eye, new Rect(u, 0.5f - hv * 0.5f, wv, hv), false);
         }
 
-        void OnApplicationQuit() { if (Active) { Active = false; OpenVR.Shutdown(); } }
+        bool shutdownPending;
+
+        // Quitting: only stop using SteamVR here. This runs before Valheim's own OnApplicationQuit (which saves), and
+        // OpenVR.Shutdown can hang while the render thread is inside WaitGetPoses: that froze the game before it saved.
+        void OnApplicationQuit()
+        {
+            if (!Active) return;
+            Active = false;
+            shutdownPending = VRSubmit.Stop(1000);
+            if (!shutdownPending) Plugin.Log.LogWarning("SteamVR call still running on the render thread; leaving SteamVR when the game exits.");
+        }
+
+        // Objects are destroyed after every OnApplicationQuit has run, so the game has saved by now.
+        void OnDestroy()
+        {
+            if (!shutdownPending) return;
+            shutdownPending = false;
+            OpenVR.Shutdown();
+        }
 
         // ---------------------------------------------------------------- helpers
 

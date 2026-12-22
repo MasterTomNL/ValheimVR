@@ -109,8 +109,10 @@ namespace ValheimVR
         // Runs on Unity's render thread. No Unity API here, and never let an exception escape into native code.
         static void OnRenderEvent(int id)
         {
+            System.Threading.Interlocked.Increment(ref inCallback);   // before reading 'stopped', see Stop()
             try
             {
+                if (stopped) return;
                 if (id >= EvSubmitBase && id < EvSubmitBase + Slots)
                 {
                     var pose = slotPose[id - EvSubmitBase];
@@ -129,6 +131,25 @@ namespace ValheimVR
                 }
             }
             catch (Exception e) { rtErrors++; rtLastError = e.GetType().Name + ": " + e.Message; }
+            finally { System.Threading.Interlocked.Decrement(ref inCallback); }
+        }
+
+        static volatile bool stopped;
+        static int inCallback;
+
+        /// <summary>No more SteamVR calls from the render thread: queued ones are skipped, a running one is waited for.
+        /// False if it's still running after the timeout (then OpenVR.Shutdown isn't safe).</summary>
+        public static bool Stop(int timeoutMs)
+        {
+            stopped = true;
+            System.Threading.Thread.MemoryBarrier();
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            while (System.Threading.Volatile.Read(ref inCallback) != 0)
+            {
+                if (watch.ElapsedMilliseconds > timeoutMs) return false;
+                System.Threading.Thread.Sleep(1);
+            }
+            return true;
         }
 
         static void ReportRenderThreadErrors()
