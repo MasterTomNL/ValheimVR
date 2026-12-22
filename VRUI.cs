@@ -87,6 +87,7 @@ namespace ValheimVR
             laser.material = laserMat;
             laser.startColor = new Color(0.6f, 0.85f, 1f, 0.9f);
             laser.endColor = new Color(0.6f, 0.85f, 1f, 0.3f);
+            laser.sortingOrder = 200;   // over our keyboard (sorting order 100)
             lg.SetActive(false);
 
             var d = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -98,6 +99,7 @@ namespace ValheimVR
             dotMat.color = Color.white;
             d.GetComponent<MeshRenderer>().material = dotMat;
             d.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            d.GetComponent<MeshRenderer>().sortingOrder = 201;
             d.SetActive(false);
 
             foreach (var go in new[] { q, lg, d }) { DontDestroyOnLoad(go); go.layer = VRCinema.OverlayLayer; }
@@ -166,7 +168,7 @@ namespace ValheimVR
             var vr = VRManager.Instance;
             if (panel == null || vr == null) return;
 
-            UiMode = !VRManager.InGame || ZCursor.LockState != CursorLockMode.Locked;
+            UiMode = !VRManager.InGame || ZCursor.LockState != CursorLockMode.Locked || VRKeyPanel.Visible;
 
             panel.gameObject.SetActive(true);
             float aspect = Texture != null ? (float)Texture.height / Texture.width : 9f / 16f;
@@ -510,6 +512,18 @@ namespace ValheimVR
             if (!uiEntered) { uiEntered = true; holdLeft = click; holdRight = rightClick; }
             if (holdLeft) { if (click) click = false; else holdLeft = false; }
             if (holdRight) { if (rightClick) rightClick = false; else holdRight = false; }
+            // Our keyboard is in front of the panel: it gets the laser first, and the game's mouse stays still.
+            if (VRKeyPanel.Visible && !mouseLeftDown && !mouseRightDown && VRKeyPanel.Point(origin, dir, click && !wasClicking, laserLeft, out var keyPoint, out var keyRot))
+            {
+                if (click) holdLeft = true;   // one key per press; dragging off the keyboard doesn't click what's behind it
+                laser.SetPosition(1, keyPoint);
+                dot.gameObject.SetActive(true);
+                dot.position = keyPoint - keyRot * Vector3.forward * 0.002f;
+                dot.rotation = keyRot;
+                wasClicking = wasPressed = false;
+                smoothValid = false;
+                return;
+            }
             if (click && !wasClicking && hit)
             {
                 VRInput.Haptic(laserLeft, 0.02f, 200f, 0.4f);

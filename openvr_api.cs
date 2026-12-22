@@ -1394,7 +1394,7 @@ public struct IVROverlay
 	internal _ShowKeyboardForOverlay ShowKeyboardForOverlay;
 
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
-	internal delegate uint _GetKeyboardText(System.Text.StringBuilder pchText, uint cchText);
+	internal delegate uint _GetKeyboardText(IntPtr pchText, uint cchText);
 	[MarshalAs(UnmanagedType.FunctionPtr)]
 	internal _GetKeyboardText GetKeyboardText;
 
@@ -3808,7 +3808,7 @@ public class CVROverlay
 		Marshal.FreeHGlobal(pchExistingTextUtf8);
 		return result;
 	}
-	public uint GetKeyboardText(System.Text.StringBuilder pchText,uint cchText)
+	public uint GetKeyboardText(IntPtr pchText,uint cchText)   // ValheimVR: raw buffer (StringBuilder returned garbage when nothing was written)
 	{
 		uint result = FnTable.GetKeyboardText(pchText,cchText);
 		return result;

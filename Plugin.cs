@@ -16,7 +16,7 @@ namespace ValheimVR
     {
         public const string Guid = "local.valheimvr";
         public const string Name = "ValheimVR";
-        public const string Version = "0.9.0";
+        public const string Version = "0.9.1";
 
         internal static Plugin Instance;
         internal static ManualLogSource Log;
@@ -61,6 +61,9 @@ namespace ValheimVR
         internal static ConfigEntry<float> LodBias;
         internal static ConfigEntry<bool> EyeHDR;
         internal static ConfigEntry<bool> UseVRKeyboard;
+        internal static ConfigEntry<Vector3> KeyboardOffset;
+        internal static ConfigEntry<float> KeyboardWidth;
+        internal static ConfigEntry<bool> SteamVRKeyboard;
         internal static ConfigEntry<bool> ShowBody;
         internal static ConfigEntry<bool> IKArms;
         internal static ConfigEntry<Vector3> IKHandRotationOffset;
@@ -178,7 +181,10 @@ namespace ValheimVR
                 "keep their (simpler, distant) models further away instead of popping in. Costs some GPU: 1.5-2.5 is a good range; 1 = same as flat screen.");
             EyeHDR = Config.Bind("Rendering", "EyeHDR", false, "Render the eyes in HDR. Costs GPU time and the eyes have no tonemapping anyway, so leave off.");
 
-            UseVRKeyboard = Config.Bind("UI", "VRKeyboard", true, "Open SteamVR's keyboard when you select a text field with the laser.");
+            UseVRKeyboard = Config.Bind("UI", "VRKeyboard", true, "Open a keyboard when you select a text field with the laser.");
+            KeyboardOffset = Config.Bind("UI", "KeyboardOffset", new Vector3(0f, -0.55f, 0.75f), "Where the keyboard opens, from your head: right, up, forward (metres). Not used for SteamVR's keyboard.");
+            KeyboardWidth = Config.Bind("UI", "KeyboardWidth", 0.85f, new ConfigDescription("Width of the keyboard (metres).", new AcceptableValueRange<float>(0.3f, 2f)));
+            SteamVRKeyboard = Config.Bind("UI", "SteamVRKeyboard", false, "Use SteamVR's keyboard instead of the mod's own. SteamVR 2.19.7 no longer passes the keys you type to the game.");
 
             ShowBody = Config.Bind("Body", "ShowBody", true, "Show your own character (the game normally hides it in first person). Weapons are drawn by the game in its hands.");
             IKArms = Config.Bind("Body", "IKArms", true, "Move the character's arms (and whatever they hold) to your controllers.");

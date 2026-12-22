@@ -4,7 +4,7 @@
 tracking, physical melee, a real two-handed bow, hand-aimed building, and a HUD that lives on your wrists like a
 watch, so there's nothing stuck to your face.
 
-Version 0.9.0 - made for Valheim 1.0.31.
+Version 0.9.1 - made for Valheim 1.0.31.
 
 ---
 
@@ -43,6 +43,8 @@ Version 0.9.0 - made for Valheim 1.0.31.
   going through the character and world screens (less pointing at menus with the laser). If there's no previous
   character or world, the normal selection screen opens instead.
 - All menus, the inventory and the map appear on a floating panel you point at with a laser. The map gets a bigger panel and a bigger arrow for you; while it's open the left stick moves the map.
+- **Laser keyboard:** select a text box (server password, signs, portals, pet names, search...) and a keyboard appears
+  in front of you. Point at a key and pull the trigger. Shift once = one capital or symbol, twice = locked.
 - Added some quality of life fixes in the UI.
 - Build by pointing with your hand: pick a piece from the build menu with the laser and place it with the trigger.
 - Interact by pointing at things (doors, chests, altars) with your right hand. This also works with the hammer,
@@ -162,6 +164,8 @@ changing it. The most useful settings:
 | `[UI] Distance` / `Width` | 1.5 / 1.9 | Distance and size of the floating panel (metres) |
 | `[UI] InventoryDistance` | 1.1 | Panel distance while the inventory is open |
 | `[UI] CinemaWidth` / `CinemaDistance` | 4.6 / 3.5 | Size and distance of the cutscene screen (metres) |
+| `[UI] KeyboardOffset` / `KeyboardWidth` | 0, -0.55, 0.75 / 0.85 | Where the keyboard opens (right, up, forward from your head) and its width (metres) |
+| `[UI] SteamVRKeyboard` | false | Use SteamVR's keyboard instead of the mod's own (keys didn't reach the game with SteamVR 2.19.7) |
 | `[UI] MenuWindowGap` | 0.02 | Main menu: space between the world list and the campfire (larger = further left) |
 | `[UI] WristHudWatch` | true | Watch-style wrist HUDs (false = older forearm layout) |
 | `[UI] WristStatusPerRow` | 5 | Status effects per row on the left watch |
