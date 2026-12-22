@@ -86,7 +86,7 @@ namespace ValheimVR
             if (!Open(instance.m_inputField, text, charLimit, multi, false, desc)) return;
             handled = instance.m_inputField != null ? instance.m_inputField.gameObject : null;
             forTextInput = true;
-            Plugin.Log.LogInfo((panel ? "Keyboard" : "SteamVR keyboard") + " opened for TextInput ('" + desc + "').");
+            Plugin.Log.LogDebug((panel ? "Keyboard" : "SteamVR keyboard") + " opened for TextInput ('" + desc + "').");
         }
 
         public static void OnTextInputHidden()
@@ -124,7 +124,7 @@ namespace ValheimVR
             if (Open(field, text, limit, multi, password, "Valheim"))
             {
                 forTextInput = false;
-                Plugin.Log.LogInfo((panel ? "Keyboard" : "SteamVR keyboard") + " opened for '" + sel.name + "'.");
+                Plugin.Log.LogDebug((panel ? "Keyboard" : "SteamVR keyboard") + " opened for '" + sel.name + "'.");
             }
         }
 
@@ -254,7 +254,7 @@ namespace ValheimVR
             if (gotInput) { source = "key events"; result = buf.ToString(); }
             else if (t.Length > 0) { source = "SteamVR text"; result = t; }
             else { source = "text box"; result = FieldText(); }   // unchanged, or typed on a real keyboard
-            Plugin.Log.LogInfo("SteamVR keyboard done; text from: " + source + ", empty: " + (result.Length == 0) +
+            Plugin.Log.LogDebug("SteamVR keyboard done; text from: " + source + ", empty: " + (result.Length == 0) +
                 ", key events: " + sawKeyEvent + " (without text: " + sawEmptyKeyEvent + "), SteamVR has text: " + (t.Length > 0) + ".");
             return result;
         }
@@ -326,7 +326,7 @@ namespace ValheimVR
         static void LogUnknown(byte[] bytes, int n)
         {
             var hex = System.BitConverter.ToString(bytes, 0, n).Replace("-", " ");
-            if (loggedUnknown.Add(hex)) Plugin.Log.LogInfo("SteamVR keyboard: unhandled key bytes " + hex + " (please report).");
+            if (loggedUnknown.Add(hex)) Plugin.Log.LogDebug("SteamVR keyboard: unhandled key bytes " + hex + " (please report).");
         }
 
         /// <summary>Show the text and cursor in the game's text box while typing. Our own keyboard also raises the

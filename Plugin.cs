@@ -57,6 +57,7 @@ namespace ValheimVR
         internal static ConfigEntry<float> MenuFollowAngle;
         internal static ConfigEntry<bool> MonitorPostProcessing;
         internal static ConfigEntry<bool> PerfLog;
+        internal static ConfigEntry<bool> JoinLog;
         internal static ConfigEntry<float> ShadowDistance;
         internal static ConfigEntry<float> LodBias;
         internal static ConfigEntry<bool> EyeHDR;
@@ -173,7 +174,8 @@ namespace ValheimVR
             SpectatorSide = Config.Bind("Spectator", "Side", 0.5f, "ThirdPerson: sideways offset (metres, positive = over your right shoulder).");
             MonitorPostProcessing = Config.Bind("Rendering", "MonitorPostProcessing", false,
                 "Keep Valheim's post-processing on the (invisible) flat game camera. Off saves GPU time; the headset view doesn't use it anyway.");
-            PerfLog = Config.Bind("Debug", "PerfLog", true, "Log VR frame-rate statistics every 10 seconds.");
+            PerfLog = Config.Bind("Debug", "PerfLog", false, "Log VR frame-rate statistics every 10 seconds.");
+            JoinLog = Config.Bind("Debug", "JoinLog", false, "Log the steps of joining a crossplay server. Turn on when joining keeps timing out.");
             ShadowDistance = Config.Bind("Rendering", "ShadowDistance", 0f,
                 "Shadow distance (metres) used for the headset view. 0 = use the game's setting. Shadows are drawn once per eye, so 40-60 is a big saving.");
             LodBias = Config.Bind("Rendering", "LodBias", 1.75f,
@@ -300,6 +302,13 @@ namespace ValheimVR
                 cfgVersion.Value = 9;
             }
 
+            if (cfgVersion.Value < 10)
+            {
+                // v0.9.1: quieter log.
+                PerfLog.Value = false;
+                cfgVersion.Value = 10;
+            }
+
             if (!Enabled.Value) { Logger.LogInfo("Disabled in config."); return; }
 
             // No headset / SteamVR? Stay out of the way and let the game run flat.
@@ -334,12 +343,14 @@ namespace ValheimVR
 
             // Patch class-by-class so one wrong method name doesn't take down every other patch.
             var harmony = new Harmony(Guid);
+            int patched = 0;
             foreach (var t in typeof(Plugin).Assembly.GetTypes())
             {
                 if (t.GetCustomAttributes(typeof(HarmonyPatch), true).Length == 0) continue;
-                try { harmony.CreateClassProcessor(t).Patch(); Logger.LogInfo("Patched " + t.Name); }
+                try { harmony.CreateClassProcessor(t).Patch(); patched++; }
                 catch (Exception e) { Logger.LogError("Patch " + t.Name + " FAILED: " + e.Message); }
             }
+            Logger.LogInfo("ValheimVR " + Version + ": " + patched + " patches applied.");
         }
     }
 }

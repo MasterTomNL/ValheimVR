@@ -71,7 +71,7 @@ namespace ValheimVR
                 Plugin.Log.LogWarning("Adaptive distance V2 integration incomplete: LodBias replacements=" +
                     lodReplacements + ", ShadowDistance replacements=" + shadowReplacements + ".");
             else
-                Plugin.Log.LogInfo("Adaptive distance V2 integrated into VRManager.Tick (LOD reads=" +
+                Plugin.Log.LogDebug("Adaptive distance V2 integrated into VRManager.Tick (LOD reads=" +
                     lodReplacements + ", shadow reads=" + shadowReplacements + ").");
 
             return code;

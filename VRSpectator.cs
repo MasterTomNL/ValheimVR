@@ -119,7 +119,7 @@ namespace ValheimVR
             Release();
             rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 1 };
             rt.Create();
-            Plugin.Log.LogInfo("Monitor view camera: " + w + "x" + h);
+            Plugin.Log.LogDebug("Monitor view camera: " + w + "x" + h);
         }
 
         static void Release()

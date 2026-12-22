@@ -75,7 +75,7 @@ namespace ValheimVR
                 continueButton.interactable = OnCharacterStart != null && OnWorldStart != null;
                 AddToMenuButtons(__instance, continueButton, startGame);
 
-                Plugin.Log.LogInfo("Continue button added to the main menu.");
+                Plugin.Log.LogDebug("Continue button added to the main menu.");
             }
             catch (Exception ex)
             {
@@ -220,7 +220,7 @@ namespace ValheimVR
                   .Append(" pos=").Append(c.anchoredPosition).Append(" size=").Append(c.rect.size)
                   .Append(b != null ? " label='" + Label(b) + "'" : "");
             }
-            Plugin.Log.LogInfo(sb.ToString());
+            Plugin.Log.LogDebug(sb.ToString());
         }
 
         static string RootMessage(Exception ex)

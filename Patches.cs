@@ -196,7 +196,7 @@ namespace ValheimVR
     [HarmonyPatch(typeof(ZInput), "Initialize")]
     static class ZInput_Initialize
     {
-        static void Postfix() { VRManager.ZInputReady = true; Plugin.Log.LogInfo("ZInput initialized."); }
+        static void Postfix() { VRManager.ZInputReady = true; Plugin.Log.LogDebug("ZInput initialized."); }
     }
 
     // Optional: pretend a gamepad is in use (off by default; the laser pointer needs mouse mode).

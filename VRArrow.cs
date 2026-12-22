@@ -47,14 +47,14 @@ namespace ValheimVR
             if (visual != null) return;
             if (want == null)
             {
-                Plugin.Log.LogInfo("Nocked arrow: no ammo model (bow " + (bow != null ? bow.m_shared.m_name : "none") +
+                Plugin.Log.LogDebug("Nocked arrow: no ammo model (bow " + (bow != null ? bow.m_shared.m_name : "none") +
                                    ", ammo " + (ammo != null ? ammo.m_shared.m_name : "none") + ")");
                 return;
             }
 
             if (proj != null && TryBuild(proj, true)) return;
             if (drop != null && drop != proj && TryBuild(drop, false)) return;
-            Plugin.Log.LogInfo("Nocked arrow: no usable shaft for " + ammo.m_shared.m_name);
+            Plugin.Log.LogDebug("Nocked arrow: no usable shaft for " + ammo.m_shared.m_name);
         }
 
         static bool TryBuild(GameObject src, bool tipIsPlusZ)
@@ -67,13 +67,13 @@ namespace ValheimVR
             catch (System.Exception e) { Plugin.Log.LogWarning("Nocked arrow: " + e.Message); ok = false; }
             if (!ok)
             {
-                Plugin.Log.LogInfo("Nocked arrow: no usable shaft in " + src.name + " (" + made + " meshes)");
+                Plugin.Log.LogDebug("Nocked arrow: no usable shaft in " + src.name + " (" + made + " meshes)");
                 Hide();
                 builtFrom = null;
                 return false;
             }
             loggedFirstUpdate = false;
-            Plugin.Log.LogInfo("Nocked arrow visual: " + src.name + (tipIsPlusZ ? " (projectile)" : " (drop model)") + ", meshes " + made);
+            Plugin.Log.LogDebug("Nocked arrow visual: " + src.name + (tipIsPlusZ ? " (projectile)" : " (drop model)") + ", meshes " + made);
             return true;
         }
 
@@ -138,7 +138,7 @@ namespace ValheimVR
             if (!loggedFirstUpdate)
             {
                 loggedFirstUpdate = true;
-                Plugin.Log.LogInfo("Nocked arrow placed: hand=" + hand.position.ToString("F2") +
+                Plugin.Log.LogDebug("Nocked arrow placed: hand=" + hand.position.ToString("F2") +
                                    ", nock=" + grip.ToString("F2") + ", head=" + vr.Head.position.ToString("F2") +
                                    ", scale=" + visual.transform.lossyScale.ToString("F2") +
                                    ", renderersOn=" + CountRenderersOn());
@@ -208,7 +208,7 @@ namespace ValheimVR
                 tailLocal = b.center - Vector3.forward * b.extents.z;
                 toShaft = Quaternion.identity;
                 valid = true;
-                Plugin.Log.LogInfo("Arrow axis: z+ (projectile), size " + b.size.ToString("F3"));
+                Plugin.Log.LogDebug("Arrow axis: z+ (projectile), size " + b.size.ToString("F3"));
                 return true;
             }
 
@@ -234,7 +234,7 @@ namespace ValheimVR
             var shaft = a;   // direction from tail to tip, in local space
             toShaft = Quaternion.FromToRotation(Vector3.forward, shaft);
             valid = true;
-            Plugin.Log.LogInfo("Arrow axis: " + "xyz"[axis] + (sign > 0 ? "+" : "-") + ", bulk near/far " +
+            Plugin.Log.LogDebug("Arrow axis: " + "xyz"[axis] + (sign > 0 ? "+" : "-") + ", bulk near/far " +
                                nearBulk.ToString("F3") + "/" + farBulk.ToString("F3") + ", size " + b.size.ToString("F3"));
             return true;
         }

@@ -124,7 +124,7 @@ namespace ValheimVR
             var parent = go.transform.parent;
             if (fingers.sqrMagnitude < 0.5f || parent == null) return;
             go.transform.localRotation = Quaternion.AngleAxis(180f, parent.InverseTransformDirection(fingers)) * go.transform.localRotation;
-            Plugin.Log.LogInfo("Spear turned point-up in the hand.");
+            Plugin.Log.LogDebug("Spear turned point-up in the hand.");
         }
 
         /// <summary>
@@ -198,7 +198,7 @@ namespace ValheimVR
                 if (back > 0.4f) h.baseLocal = -a * back;   // long shaft behind the grip
             }
             h.valid = true;
-            Plugin.Log.LogInfo("Holding '" + go.name + "' (" + type + "): length " + reach.ToString("F2") + " m, long axis " + "xyz"[dom] + (sign > 0 ? "+" : "-") + ", thin axis " + "xyz"[thin]);
+            Plugin.Log.LogDebug("Holding '" + go.name + "' (" + type + "): length " + reach.ToString("F2") + " m, long axis " + "xyz"[dom] + (sign > 0 ? "+" : "-") + ", thin axis " + "xyz"[thin]);
         }
 
         static void Encapsulate(ref Bounds b, ref bool any, Transform t, Bounds local, Transform root)

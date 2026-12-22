@@ -49,7 +49,7 @@ namespace ValheimVR
                 VRInput.ConsumeUntilReleased("secondary_attack");   // don't also secondary-attack once the saddle is on
                 p.TryUseItemOnInteractable(saddle, hover, false);
                 VRInput.Haptic(false, 0.05f, 120f, 0.6f);
-                Plugin.Log.LogInfo("Saddle: used " + saddle.m_shared.m_name + " on " + t.name + ".");
+                Plugin.Log.LogDebug("Saddle: used " + saddle.m_shared.m_name + " on " + t.name + ".");
             }
         }
 
@@ -126,7 +126,7 @@ namespace ValheimVR
                 movedText.localRotation = Quaternion.identity;
                 movedText.localScale = Vector3.one;
                 hud.m_hoverName.alignment = TMPro.TextAlignmentOptions.Bottom;
-                Plugin.Log.LogInfo("Hover text now floats next to what you point at.");
+                Plugin.Log.LogDebug("Hover text now floats next to what you point at.");
             }
             textCanvas.gameObject.SetActive(on);
             if (!on) return;

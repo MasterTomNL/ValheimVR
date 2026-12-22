@@ -79,7 +79,7 @@ namespace ValheimVR
             transitionFreezeSeconds = config.Bind("Adaptive Distance", "TransitionFreezeSeconds", 8f,
                 "Freeze adaptation after the local player appears/disappears or changes, to ignore loading and teleport-like transients.");
             logState = config.Bind("Adaptive Distance", "LogState", true,
-                "Log adaptive quality and effective distance settings every 10 seconds.");
+                "With [Debug] PerfLog on: also log adaptive quality and effective distance settings every 10 seconds.");
 
             try
             {
@@ -93,7 +93,7 @@ namespace ValheimVR
             }
             catch { hmdHz = 80f; }
 
-            Plugin.Log.LogInfo("Adaptive distance V2 initialized: GPU-led, " +
+            Plugin.Log.LogDebug("Adaptive distance V2 initialized: GPU-led, " +
                 hmdHz.ToString("F0") + " Hz, target " +
                 (BudgetMs * gpuTargetFraction.Value).ToString("F1") + " ms.");
         }
@@ -223,7 +223,7 @@ namespace ValheimVR
 
         static void LogIfDue()
         {
-            if (!logState.Value) return;
+            if (!logState.Value || !Plugin.PerfLog.Value) return;
             logTimer += Mathf.Clamp(Time.unscaledDeltaTime, 0f, 0.10f);
             if (logTimer < 10f) return;
             logTimer = 0f;

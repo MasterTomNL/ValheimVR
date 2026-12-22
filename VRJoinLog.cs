@@ -6,7 +6,7 @@ namespace ValheimVR
 {
     // ---- Joining a crossplay (PlayFab) server. Valheim turns PlayFab Party's own logging off, so a join that never
     // completes only shows up as "ZRpc timeout detected" 30 s later. Turn it on from the start of a join until the
-    // network is joined (not longer: it logs every received message).
+    // network is joined (not longer: it logs every received message). Only with [Debug] JoinLog on.
     static class PartyLog
     {
         static readonly Type Manager = AccessTools.TypeByName("PlayFab.Party.PlayFabMultiplayerManager");
@@ -31,6 +31,7 @@ namespace ValheimVR
         static MethodBase TargetMethod() { return PartyLog.Method("JoinNetworkImplStart"); }
         static void Prefix()
         {
+            if (!Plugin.JoinLog.Value) return;
             PartyLog.Set("Verbose");
             Plugin.Log.LogInfo("Crossplay join started; PlayFab Party logging on until joined.");
         }
@@ -43,6 +44,7 @@ namespace ValheimVR
         static MethodBase TargetMethod() { return PartyLog.Method("AuthenticateLocalUserComplete"); }
         static void Postfix()
         {
+            if (!Plugin.JoinLog.Value) return;
             PartyLog.Set("None");
             Plugin.Log.LogInfo("Crossplay network joined.");
         }
@@ -53,6 +55,7 @@ namespace ValheimVR
     {
         static void Postfix(bool needPassword)
         {
+            if (!Plugin.JoinLog.Value) return;
             Plugin.Log.LogInfo("Server handshake received, password needed: " + needPassword + ", dialog showing: " + ZNet.IsPasswordDialogShowing());
         }
     }

@@ -185,8 +185,8 @@ changing it. The most useful settings:
 ### Performance
 
 VR needs a lot more GPU power than a flat screen. If it stutters, lower `RenderScale` first (e.g. 0.8), then set
-`ShadowDistance` to about 50 and `LodBias` to about 1. The log (`BepInEx/LogOutput.log`) prints a `Perf:` line every
-10 seconds showing whether you're limited by the GPU or the CPU.
+`ShadowDistance` to about 50 and `LodBias` to about 1. Set `[Debug] PerfLog` to true to get a `Perf:` line in the log
+(`BepInEx/LogOutput.log`) every 10 seconds, showing whether you're limited by the GPU or the CPU.
 
 ---
 
@@ -206,6 +206,9 @@ VR needs a lot more GPU power than a flat screen. If it stutters, lower `RenderS
   SteamVR is already running. Also check that `openvr_api.dll` is next to `valheim.exe`.
   `BepInEx/LogOutput.log` says why VR didn't start.
 - **No sound in the headset:** select the headset as your audio output before starting the game.
+
+- **Joining a crossplay server times out:** try again; if it keeps happening, set `[Debug] JoinLog` to true so the log
+  shows which step gets stuck.
 
 When reporting a problem, include `BepInEx/LogOutput.log`.
 

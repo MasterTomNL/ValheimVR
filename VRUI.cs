@@ -107,7 +107,7 @@ namespace ValheimVR
             try
             {
                 vmouse = InputSystem.AddDevice<Mouse>("ValheimVRMouse");
-                Plugin.Log.LogInfo("Virtual mouse added for the laser pointer.");
+                Plugin.Log.LogDebug("Virtual mouse added for the laser pointer.");
             }
             catch (System.Exception e) { Plugin.Log.LogError("Could not add virtual mouse: " + e.Message); }
         }
@@ -144,7 +144,7 @@ namespace ValheimVR
                 bool otherCam = c.renderMode == RenderMode.ScreenSpaceCamera && c.worldCamera != uiCam;
                 if (!overlay && !otherCam) continue;
                 if (convertedCanvases.Add(c.GetInstanceID()))
-                    Plugin.Log.LogInfo("UI canvas -> VR panel: '" + c.name + "' (was " + c.renderMode + ", layer " + c.gameObject.layer + ")");
+                    Plugin.Log.LogDebug("UI canvas -> VR panel: '" + c.name + "' (was " + c.renderMode + ", layer " + c.gameObject.layer + ")");
                 c.renderMode = RenderMode.ScreenSpaceCamera;
                 c.worldCamera = uiCam;
                 c.planeDistance = 1f;
@@ -321,7 +321,7 @@ namespace ValheimVR
                 var sb = new System.Text.StringBuilder("Inventory compaction: shift " + shift.ToString("F3") + " of screen width; parts:");
                 for (int i = 0; i < invParts.Count; i++)
                     sb.Append(' ').Append(invParts[i].name).Append('[').Append(invRects[i].xMin.ToString("F2")).Append('-').Append(invRects[i].xMax.ToString("F2")).Append(']');
-                Plugin.Log.LogInfo(sb.ToString());
+                Plugin.Log.LogDebug(sb.ToString());
             }
         }
 
@@ -376,7 +376,7 @@ namespace ValheimVR
                     if (tc != null) sb.Append(", canvas layer '").Append(tc.sortingLayerName).Append("' order ").Append(tc.sortingOrder).Append(tc.overrideSorting ? " override" : "").Append(", ").Append(tc.renderMode);
                     sb.Append(']');
                 }
-                Plugin.Log.LogInfo(sb.ToString());
+                Plugin.Log.LogDebug(sb.ToString());
             }
 
             Rect content, win;
@@ -403,7 +403,7 @@ namespace ValheimVR
             var fs = FejdStartup.instance;
             if (fs == null || fs.m_startGamePanel == null || !fs.m_startGamePanel.activeInHierarchy) { loggedMenuRect = false; return false; }
             if (!WindowRect(fs.m_startGamePanel.transform, 0, out rect)) return false;
-            if (!loggedMenuRect) { loggedMenuRect = true; Plugin.Log.LogInfo("Start game window (viewport) " + rect + ": moving it next to the campfire."); }
+            if (!loggedMenuRect) { loggedMenuRect = true; Plugin.Log.LogDebug("Start game window (viewport) " + rect + ": moving it next to the campfire."); }
             return rect.width < 0.75f;
         }
 
@@ -527,12 +527,6 @@ namespace ValheimVR
             if (click && !wasClicking && hit)
             {
                 VRInput.Haptic(laserLeft, 0.02f, 200f, 0.4f);
-                bool buildMenu = Hud.IsPieceSelectionVisible();
-                if (loggedClicks < 5 || (buildMenu && loggedBuildClicks < 15))
-                {
-                    if (buildMenu) loggedBuildClicks++; else loggedClicks++;
-                    LogUiHit(new Vector2(uv.x * Screen.width, uv.y * Screen.height));
-                }
             }
             wasClicking = click;
 
@@ -557,17 +551,12 @@ namespace ValheimVR
             // Don't start a click off-panel, but always deliver releases so nothing stays stuck down.
             bool left = click && (hit || mouseLeftDown), right = rightClick && (hit || mouseRightDown);
             float scroll = hit && Mathf.Abs(VRInput.Turn.y) > 0.2f ? VRInput.Turn.y * Plugin.UiScrollSpeed.Value : 0f;
-            bool leftDownEdge = left && !mouseLeftDown;
-            bool leftUpEdge = !left && mouseLeftDown;
-            Vector2 deliveryPos = lastPointerPos;
             SendMouse(left, right, scroll);
-            if (leftDownEdge) LogPointerDelivery(deliveryPos, "PointerDown queued");
-            if (leftUpEdge) LogPointerDelivery(deliveryPos, "PointerUp/Click queued");
 
             if (!loggedModule && EventSystem.current != null && EventSystem.current.currentInputModule != null)
             {
                 loggedModule = true;
-                Plugin.Log.LogInfo("UI input module: " + EventSystem.current.currentInputModule.GetType().FullName);
+                Plugin.Log.LogDebug("UI input module: " + EventSystem.current.currentInputModule.GetType().FullName);
             }
         }
 
@@ -584,7 +573,6 @@ namespace ValheimVR
 
         Vector2 lastPointerPos, smoothPos, pinPos;
         bool smoothValid, pinned, wasPressed;
-        int loggedBuildClicks;
         bool mouseLeftDown, mouseRightDown;
 
         void SendMouse(bool left, bool right, float scroll)
@@ -597,62 +585,7 @@ namespace ValheimVR
             mouseLeftDown = left; mouseRightDown = right;
         }
 
-        int loggedClicks;
-        int loggedDeliveryClicks;
         readonly List<RaycastResult> uiHits = new List<RaycastResult>();
-
-        // Diagnostic only: explicitly probe Unity's event-handler chain for the object under the VR pointer.
-        // We do NOT execute the handlers here; this reports whether PointerDown/PointerClick receivers exist.
-        void LogPointerDelivery(Vector2 pos, string phase)
-        {
-            if (loggedDeliveryClicks >= 20) return;
-            var es = EventSystem.current;
-            if (es == null)
-            {
-                Plugin.Log.LogInfo("UI delivery " + phase + " at " + pos + ": no EventSystem");
-                return;
-            }
-
-            uiHits.Clear();
-            var ped = new PointerEventData(es) { position = pos };
-            es.RaycastAll(ped, uiHits);
-            if (uiHits.Count == 0)
-            {
-                Plugin.Log.LogInfo("UI delivery " + phase + " at " + pos + ": no raycast target");
-                return;
-            }
-
-            var hit = uiHits[0].gameObject;
-            var downHandler = ExecuteEvents.GetEventHandler<IPointerDownHandler>(hit);
-            var clickHandler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit);
-            var selectable = hit.GetComponentInParent<UnityEngine.UI.Selectable>();
-            string module = es.currentInputModule != null ? es.currentInputModule.GetType().FullName : "null";
-            string mouse = Mouse.current != null ? Mouse.current.name : "null";
-            string leftState = vmouse != null ? vmouse.leftButton.ReadValue().ToString("F1") : "no-vmouse";
-
-            Plugin.Log.LogInfo(
-                "UI delivery " + phase + " at " + pos +
-                ": hit='" + hit.name + "'" +
-                ", down-handler=" + (downHandler != null ? downHandler.name : "NONE") +
-                ", click-handler=" + (clickHandler != null ? clickHandler.name : "NONE") +
-                ", selectable=" + (selectable != null ? selectable.name + " (interactable=" + selectable.IsInteractable() + ")" : "NONE") +
-                ", module=" + module +
-                ", Mouse.current=" + mouse +
-                ", virtual-left=" + leftState);
-            loggedDeliveryClicks++;
-        }
-
-        // Diagnostics for the first few clicks: what's under the laser according to Unity's EventSystem.
-        void LogUiHit(Vector2 pos)
-        {
-            var es = EventSystem.current;
-            if (es == null) { Plugin.Log.LogInfo("Laser click at " + pos + ": no EventSystem"); return; }
-            uiHits.Clear();
-            es.RaycastAll(new PointerEventData(es) { position = pos }, uiHits);
-            Plugin.Log.LogInfo("Laser click at " + pos + " (screen " + Screen.width + "x" + Screen.height + "): " +
-                (uiHits.Count > 0 ? "hits '" + uiHits[0].gameObject.name + "'" : "nothing under pointer") +
-                ", Mouse.current=" + (Mouse.current != null ? Mouse.current.name : "null"));
-        }
 
         bool uiEntered, holdLeft, holdRight;
 

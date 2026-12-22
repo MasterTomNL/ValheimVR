@@ -71,7 +71,7 @@ namespace ValheimVR
             {
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
                 BodyHidden = true;
-                if (!loggedTrim) { loggedTrim = true; Plugin.Log.LogInfo("Body mesh isn't readable: hiding the whole body (shadow kept), showing simple VR hands."); }
+                if (!loggedTrim) { loggedTrim = true; Plugin.Log.LogDebug("Body mesh isn't readable: hiding the whole body (shadow kept), showing simple VR hands."); }
                 return;
             }
 
@@ -122,7 +122,7 @@ namespace ValheimVR
             trimmedFor = mesh;
             trimmedMesh = copy;
             r.sharedMesh = copy;
-            Plugin.Log.LogInfo("Torso hidden: removed " + removed + " of " + (removed + kept) + " body triangles.");
+            Plugin.Log.LogDebug("Torso hidden: removed " + removed + " of " + (removed + kept) + " body triangles.");
         }
 
         /// <summary>Call after animation, before rendering.</summary>
@@ -152,7 +152,7 @@ namespace ValheimVR
             var anim = CharAnimator(p);
             BindArm(p, anim, leftArm, true);
             BindArm(p, anim, rightArm, false);
-            Plugin.Log.LogInfo("IK arms: left " + (leftArm.valid ? "ok" : "not found") + ", right " + (rightArm.valid ? "ok" : "not found") +
+            Plugin.Log.LogDebug("IK arms: left " + (leftArm.valid ? "ok" : "not found") + ", right " + (rightArm.valid ? "ok" : "not found") +
                                (anim != null && anim.isHuman ? " (humanoid rig)" : " (bones by name)"));
         }
 
@@ -265,7 +265,7 @@ namespace ValheimVR
             if (anim != null && anim.cullingMode != AnimatorCullingMode.AlwaysAnimate)
             {
                 anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                Plugin.Log.LogInfo("Body hidden; player animator set to always animate.");
+                Plugin.Log.LogDebug("Body hidden; player animator set to always animate.");
             }
             var right = vis != null ? RightHandItem(vis) : null;
             var left = vis != null ? LeftHandItem(vis) : null;
@@ -410,7 +410,7 @@ namespace ValheimVR
             if (legBones == null || legBones[0] == null || legBones[1] == null) return null;
             if (!mesh.isReadable)
             {
-                if (!loggedFeet) { loggedFeet = true; Plugin.Log.LogInfo("ShowFeet: mesh " + mesh.name + " isn't readable, hiding it."); }
+                if (!loggedFeet) { loggedFeet = true; Plugin.Log.LogDebug("ShowFeet: mesh " + mesh.name + " isn't readable, hiding it."); }
                 return null;
             }
             var bones = r.bones;
@@ -455,7 +455,7 @@ namespace ValheimVR
                 }
                 copy.SetTriangles(keep, sm);
             }
-            Plugin.Log.LogInfo("ShowFeet: " + mesh.name + " keeps " + kept + " of " + total + " triangles.");
+            Plugin.Log.LogDebug("ShowFeet: " + mesh.name + " keeps " + kept + " of " + total + " triangles.");
             if (kept == 0) { Object.Destroy(copy); return null; }
             return copy;
         }

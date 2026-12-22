@@ -39,7 +39,7 @@ namespace ValheimVR
                 skin = new Material(sh);
                 skin.color = new Color(0.86f, 0.68f, 0.55f);
                 if (n == "Hidden/Internal-Colored") { skin.SetInt("_Cull", (int)CullMode.Back); skin.SetInt("_ZWrite", 1); }
-                Plugin.Log.LogInfo("Hand shader: " + n);
+                Plugin.Log.LogDebug("Hand shader: " + n);
                 return skin;
             }
             Plugin.Log.LogWarning("No usable shader for hand models.");

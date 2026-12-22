@@ -82,7 +82,7 @@ namespace ValheimVR
             if (ch == null) { RidingSaddle = null; rideChar = null; return 0f; }
             float y = ch.transform.eulerAngles.y;
             float d = 0f;
-            if (ch != rideChar) { rideChar = ch; RideYaw = y; Plugin.Log.LogInfo("Riding " + ch.name + ": left stick drives and steers."); }
+            if (ch != rideChar) { rideChar = ch; RideYaw = y; Plugin.Log.LogDebug("Riding " + ch.name + ": left stick drives and steers."); }
             else d = Mathf.DeltaAngle(lastRideYaw, y);
             lastRideYaw = y;
             float x = VRInput.Move.x;
@@ -227,8 +227,8 @@ namespace ValheimVR
                 origClear[gameCam] = gameCam.clearFlags;
                 var comps = new List<string>();
                 foreach (var c in gameCam.GetComponents<Component>()) if (c != null) comps.Add(c.GetType().Name);
-                Plugin.Log.LogInfo("Components on '" + gameCam.name + "': " + string.Join(", ", comps.ToArray()));
-                Plugin.Log.LogInfo("VR camera source: '" + gameCam.name + "' cullingMask=" + mask + " clearFlags=" + gameCam.clearFlags);
+                Plugin.Log.LogDebug("Components on '" + gameCam.name + "': " + string.Join(", ", comps.ToArray()));
+                Plugin.Log.LogDebug("VR camera source: '" + gameCam.name + "' cullingMask=" + mask + " clearFlags=" + gameCam.clearFlags);
                 if (!Plugin.MonitorPostProcessing.Value) FindFlatCameraEffects(gameCam);
             }
             monitorCamMask = mask;
@@ -299,7 +299,7 @@ namespace ValheimVR
             if (!Mathf.Approximately(savedLod, loggedLod))
             {
                 loggedLod = savedLod;
-                Plugin.Log.LogInfo("Distance detail: game LOD bias " + savedLod.ToString("F2") + " x LodBias " + Plugin.LodBias.Value.ToString("F2") +
+                Plugin.Log.LogDebug("Distance detail: game LOD bias " + savedLod.ToString("F2") + " x LodBias " + Plugin.LodBias.Value.ToString("F2") +
                                    " = " + QualitySettings.lodBias.ToString("F2") + " in the headset.");
             }
             CameraClearFlags clear;
@@ -377,7 +377,7 @@ namespace ValheimVR
             flatCamEffects[cam] = list;
             var names = new List<string>();
             foreach (var b in list) names.Add(b.GetType().Name);
-            Plugin.Log.LogInfo("Disabled " + list.Count + " full-screen effects on the flat camera (saves GPU): " + string.Join(", ", names.ToArray()));
+            Plugin.Log.LogDebug("Disabled " + list.Count + " full-screen effects on the flat camera (saves GPU): " + string.Join(", ", names.ToArray()));
         }
 
         // ---------------------------------------------------------------- diagnostics
@@ -442,9 +442,9 @@ namespace ValheimVR
             if (body != null && body.interpolation == RigidbodyInterpolation.None)
             {
                 body.interpolation = RigidbodyInterpolation.Interpolate;
-                Plugin.Log.LogInfo("Enabled Rigidbody interpolation on the player.");
+                Plugin.Log.LogDebug("Enabled Rigidbody interpolation on the player.");
             }
-            Plugin.Log.LogInfo("VR attached to local player.");
+            Plugin.Log.LogDebug("VR attached to local player.");
         }
 
         /// <summary>The character looks where the headset looks: body, attacks and interaction follow your head.</summary>
@@ -513,7 +513,7 @@ namespace ValheimVR
                     player.UnequipItem(weapon);
                     ok = player.EquipItem(it);
                 }
-                Plugin.Log.LogInfo("Hotbar: " + (weapon != null ? weapon.m_shared.m_name : "nothing") + " -> " + it.m_shared.m_name + " (slot " + (x + 1) + "): " +
+                Plugin.Log.LogDebug("Hotbar: " + (weapon != null ? weapon.m_shared.m_name : "nothing") + " -> " + it.m_shared.m_name + " (slot " + (x + 1) + "): " +
                     (ok ? "equipped" : "refused (inAttack=" + player.InAttack() + ", placeMode=" + player.InPlaceMode() + ")"));
                 return ok;
             }

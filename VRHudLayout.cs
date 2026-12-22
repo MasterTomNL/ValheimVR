@@ -56,7 +56,7 @@ namespace ValheimVR
                         if (moved.TryGetValue("statuseffects", out se) && se.rt != null && hud != null)
                         {
                             se.rt.SetParent(hud.transform, false);
-                            Plugin.Log.LogInfo("HUD: status effects returned to the flat HUD.");
+                            Plugin.Log.LogDebug("HUD: status effects returned to the flat HUD.");
                         }
                     }
                 }
@@ -199,9 +199,9 @@ namespace ValheimVR
                     sb.Append("  Text '").Append(txt.name).Append("' layer=").Append(txt.gameObject.layer)
                       .Append(" active=").Append(txt.gameObject.activeSelf).Append(" enabled=").Append(txt.enabled)
                       .Append(" text='").Append(txt.text).Append("'\n");
-                Plugin.Log.LogInfo(sb.ToString());
+                Plugin.Log.LogDebug(sb.ToString());
             }
-            Plugin.Log.LogInfo("[StatusEffects] " + root.childCount + " entries on the wrist, layer forced to 0.");
+            Plugin.Log.LogDebug("[StatusEffects] " + root.childCount + " entries on the wrist, layer forced to 0.");
         }
 
         static readonly List<TMPro.TextMeshProUGUI> statusTextScratch = new List<TMPro.TextMeshProUGUI>();
@@ -280,7 +280,7 @@ namespace ValheimVR
                                 g.material = null;
                         live.Add(ert);
                     }
-                    Plugin.Log.LogInfo("[StatusEffects] rebuilt " + visible + " entries on the wrist.");
+                    Plugin.Log.LogDebug("[StatusEffects] rebuilt " + visible + " entries on the wrist.");
                 }
 
                 // Per-frame content update - identical to vanilla.
@@ -422,7 +422,7 @@ namespace ValheimVR
                 SetLayer(rt, 0);
                 m = new Moved { rt = rt, owner = owner, canvas = canvas, widthMeters = widthMeters };
                 moved[key] = m;
-                Plugin.Log.LogInfo("HUD: moved '" + rt.name + "' to " + parent.name + ".");
+                Plugin.Log.LogDebug("HUD: moved '" + rt.name + "' to " + parent.name + ".");
             }
             // Valheim's layout code may move it again: keep it centred on our canvas.
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
@@ -496,7 +496,7 @@ namespace ValheimVR
                 // is done in world terms, so it only uses the mast's position.
                 shipHudAnchor.SetParent(ship.transform, false);
                 shipHudShip = ship;
-                Plugin.Log.LogInfo("Ship HUD attached to " + ship.name + " at mast '" + mast.name + "' (mast scale " +
+                Plugin.Log.LogDebug("Ship HUD attached to " + ship.name + " at mast '" + mast.name + "' (mast scale " +
                                    mast.lossyScale.ToString("F2") + ", up " + mast.up.ToString("F2") + ").");
             }
             // Horizontally: out from the mast towards you. Vertically: centred ShipHudHeight from eye height (never
@@ -520,7 +520,7 @@ namespace ValheimVR
             if (shipHudLoggedFor != ship && dist > 0.5f)
             {
                 shipHudLoggedFor = ship;
-                Plugin.Log.LogInfo("Ship HUD: " + ship.name + ", you're " + dist.ToString("F1") + " m from the mast display, size x" + grow.ToString("F2") + ".");
+                Plugin.Log.LogDebug("Ship HUD: " + ship.name + ", you're " + dist.ToString("F1") + " m from the mast display, size x" + grow.ToString("F2") + ".");
             }
         }
 
@@ -557,7 +557,7 @@ namespace ValheimVR
                 if (steering == null && t.name == "Rudder" && t.Find("Controls") != null) steering = t;
                 if (t.name == "RudderIcon") rudderIcon = t;
             }
-            Plugin.Log.LogInfo("Ship mast HUD V5: sail/power visually hidden; rudder branch=" +
+            Plugin.Log.LogDebug("Ship mast HUD V5: sail/power visually hidden; rudder branch=" +
                 (steering != null ? steering.name : "NOT FOUND") + ", RudderIcon=" +
                 (rudderIcon != null ? "FOUND" : "NOT FOUND") + ".");
         }
@@ -639,7 +639,7 @@ namespace ValheimVR
                 if (!loggedShipCentre)
                 {
                     loggedShipCentre = true;
-                    Plugin.Log.LogInfo("Ship HUD: visible wind+rudder centred on the anchor (were " + (vis.center * px).ToString("F2") +
+                    Plugin.Log.LogDebug("Ship HUD: visible wind+rudder centred on the anchor (were " + (vis.center * px).ToString("F2") +
                                        " m from the HUD rect centre, size " + (vis.size * px).ToString("F2") + " m).");
                 }
             }
@@ -647,7 +647,7 @@ namespace ValheimVR
             if (!loggedShipControls)
             {
                 loggedShipControls = true;
-                Plugin.Log.LogInfo("Ship rudder controls placed on the mast HUD at " + local + " (controls size " + cb.size + ").");
+                Plugin.Log.LogDebug("Ship rudder controls placed on the mast HUD at " + local + " (controls size " + cb.size + ").");
             }
         }
         static bool loggedShipControls, loggedShipCentre;

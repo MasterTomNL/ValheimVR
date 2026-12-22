@@ -26,7 +26,7 @@ namespace ValheimVR
                 overlayLayer = 31;
                 for (int i = 31; i >= 8; i--)
                     if (string.IsNullOrEmpty(LayerMask.LayerToName(i))) { overlayLayer = i; break; }
-                Plugin.Log.LogInfo("VR overlay layer: " + overlayLayer);
+                Plugin.Log.LogDebug("VR overlay layer: " + overlayLayer);
                 return overlayLayer;
             }
         }
@@ -40,7 +40,7 @@ namespace ValheimVR
             var cm = CinematicsManager.s_instance;
             bool playing = Plugin.VRCinema.Value && cm != null && cm.m_videoPlayer != null && CinematicsManager.IsPlaying();
             if (playing) Hook(cm.m_videoPlayer);
-            if (playing && !Active) { Place(vr); Plugin.Log.LogInfo("Cutscene: showing on the VR cinema screen."); }
+            if (playing && !Active) { Place(vr); Plugin.Log.LogDebug("Cutscene: showing on the VR cinema screen."); }
             Active = playing;
             if (screen != null && screen.gameObject.activeSelf != playing) screen.gameObject.SetActive(playing);
         }
