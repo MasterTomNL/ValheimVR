@@ -16,7 +16,7 @@ namespace ValheimVR
     {
         public const string Guid = "local.valheimvr";
         public const string Name = "ValheimVR";
-        public const string Version = "0.9.1";
+        public const string Version = "0.9.2";
 
         internal static Plugin Instance;
         internal static ManualLogSource Log;
@@ -51,6 +51,7 @@ namespace ValheimVR
         internal static ConfigEntry<float> UiMenuWidth;
         internal static ConfigEntry<float> UiMapWidth;
         internal static ConfigEntry<float> MapPlayerIconScale;
+        internal static ConfigEntry<bool> MapTableOpensMap;
         internal static ConfigEntry<float> UiHeightOffset;
         internal static ConfigEntry<float> UiScrollSpeed;
         internal static ConfigEntry<float> HudFollowAngle;
@@ -118,6 +119,12 @@ namespace ValheimVR
         internal static ConfigEntry<bool> PhysicalHits;
         internal static ConfigEntry<float> PhysicalHitSpeed;
         internal static ConfigEntry<float> PhysicalHitCooldown;
+        internal static ConfigEntry<bool> MenuWeapons;
+        internal static ConfigEntry<string> MenuWeaponList;
+        internal static ConfigEntry<Vector3> MenuWeaponPosition;
+        internal static ConfigEntry<Vector3> MenuWeaponRotation;
+        internal static ConfigEntry<bool> MenuWeaponFire;
+        internal static ConfigEntry<float> MenuWeaponSpeed;
 
         internal static ConfigEntry<bool> ShowHands;
         internal static ConfigEntry<Vector3> HandPositionOffset;
@@ -157,11 +164,13 @@ namespace ValheimVR
                 "Width of the panel (metres) while a menu/inventory/map is open (bigger than Width, so the inventory is readable).");
             UiMapWidth = Config.Bind("UI", "MapWidth", 3.0f, "Width of the panel (metres) while the large map is open.");
             MapPlayerIconScale = Config.Bind("UI", "MapPlayerIconScale", 1.9f, "Size of your own arrow on the large map (1 = Valheim's size).");
+            MapTableOpensMap = Config.Bind("UI", "MapTableOpensMap", true,
+                "In a no-map world: using a cartography table opens the large map (without your own arrow).");
             UiHeightOffset = Config.Bind("UI", "HeightOffset", -0.15f, "Panel height relative to your eyes (metres).");
             UiScrollSpeed = Config.Bind("UI", "ScrollSpeed", 8f, "Right stick scroll speed while pointing at a menu.");
             HudFollowAngle = Config.Bind("UI", "HudFollowAngle", 50f, "In game, the HUD re-centres when you look further than this many degrees away from it.");
 
-            MenuFollowAngle = Config.Bind("UI", "MenuFollowAngle", 70f, "In menus, the panel re-centres when you look further than this many degrees away from it.");
+            MenuFollowAngle = Config.Bind("UI", "MenuFollowAngle", 90f, "In menus, the panel re-centres when you look further than this many degrees away from it.");
             MirrorZoom = Config.Bind("Rendering", "MirrorZoom", 1f, "Zoom of the game window on your monitor (1 = whole left-eye image). Higher shows the middle of your view bigger, e.g. for screenshots. F9 cycles 1x/1.5x/2x/3x in game. The headset is not affected.");
             Spectator = Config.Bind("Spectator", "Mode", ValheimVR.SpectatorMode.Off,
                 "What the game window on your monitor shows (for recording/streaming; the headset is not affected). " +
@@ -256,7 +265,21 @@ namespace ValheimVR
             PhysicalHitSpeed = Config.Bind("Combat", "PhysicalHitSpeed", 2.0f, "Minimum weapon tip speed (m/s) for a physical hit.");
             PhysicalHitCooldown = Config.Bind("Combat", "PhysicalHitCooldown", 0.8f, "Minimum seconds between physical hits. Each hit also needs a new swing: the weapon has to come away from what it hit first.");
 
-            ShowHands = Config.Bind("Hands", "ShowHands", false, "Show simple hand models at the controllers in menus (in game, the character's own hands are used when IKArms is on).");
+            MenuWeapons = Config.Bind("Main menu", "TryWeapons", false,
+                "Show weapons on the right controller in the main menu (Fejd), to try grips. Flick the right stick up/down to cycle.");
+            MenuWeaponList = Config.Bind("Main menu", "WeaponList",
+                "CrossbowArbalest, StaffFireball, StaffIceShards, StaffThunderBlood, StaffGreenRoots, StaffSkeleton, StaffShield, StaffClusterbomb",
+                "Item prefab names to cycle through, comma separated (same names as in the item database).");
+            MenuWeaponPosition = Config.Bind("Main menu", "WeaponPosition", new Vector3(0f, 0f, 0f),
+                "Position offset applied to every menu weapon, in controller space (metres). Hot-reloaded when the config file changes.");
+            MenuWeaponRotation = Config.Bind("Main menu", "WeaponRotation", new Vector3(0f, 0f, 0f),
+                "Rotation offset applied to every menu weapon, in degrees. Hot-reloaded when the config file changes.");
+            MenuWeaponFire = Config.Bind("Main menu", "TryWeaponFire", false,
+                "Fire the selected menu weapon with the trigger (cosmetic projectiles only - flight is not fully working in the menu; pointing at the menu panel, the trigger clicks the menu instead).");
+            MenuWeaponSpeed = Config.Bind("Main menu", "ProjectileSpeed", 35f,
+                "Speed of fired menu projectiles (metres per second).");
+
+            ShowHands = Config.Bind("Hands", "ShowHands", false, "Show simple hand models at the controllers in menus (in game, the character's own hands are used when  is on).");
             HandPositionOffset = Config.Bind("Hands", "PositionOffset", new Vector3(0f, -0.03f, -0.1f), "Hand model offset from the controller tip, in controller space (metres).");
             HandRotationOffset = Config.Bind("Hands", "RotationOffset", Vector3.zero, "Extra hand model rotation (Euler degrees).");
 

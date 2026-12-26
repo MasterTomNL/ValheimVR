@@ -20,6 +20,12 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
 
+  <!-- Decompiled Valheim sources sit next to the mod but are not part of it. -->
+  <ItemGroup>
+    <Compile Remove="decomp/**" />
+    <Compile Remove="decomp_all/**" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- BepInEx + Harmony (installed by BepInExPack_Valheim) -->
     <Reference Include="BepInEx"><HintPath>$(ValheimDir)/BepInEx/core/BepInEx.dll</HintPath><Private>false</Private></Reference>

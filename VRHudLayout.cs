@@ -97,6 +97,8 @@ namespace ValheimVR
                         shipHudShip = null;
                         Moved mc;
                         if (moved.TryGetValue("shipcontrols", out mc) && mc.canvas != null) mc.canvas.gameObject.SetActive(false);
+                        Moved sh;
+                        if (moved.TryGetValue("shiphud", out sh) && sh.canvas != null) sh.canvas.gameObject.SetActive(false);
                     }
                 }
                 if (Plugin.WristPowerButton.Value || Plugin.WristQuickUse.Value)
@@ -485,19 +487,21 @@ namespace ValheimVR
         static void EnsureShipHudAnchor(Ship ship, Transform mast, Transform head)
         {
             if (shipHudAnchor == null)
-                shipHudAnchor = new GameObject("VRShipMastHudAnchor").transform;
-
-            if (shipHudShip != ship || shipHudAnchor.parent != ship.transform)
             {
-                // Reuse/reparent the anchor rather than destroying it. Its child canvas owns the reparented
-                // vanilla ShipHud root, so destruction here would also destroy Valheim's HUD objects.
-                // Parent = the ship, not the mast: mast models differ per ship (the longship's isn't upright /
-                // unscaled in its own axes, which put the display at the foot of the mast, tiny). Placement below
-                // is done in world terms, so it only uses the mast's position.
-                shipHudAnchor.SetParent(ship.transform, false);
+                shipHudAnchor = new GameObject("VRShipMastHudAnchor").transform;
+                UnityEngine.Object.DontDestroyOnLoad(shipHudAnchor.gameObject);
+            }
+
+            if (shipHudShip != ship)
+            {
+                // Reuse the anchor, but never parent it to the ship: its child canvas owns the reparented
+                // vanilla ShipHud root, so an anchor dying with the ship would also destroy Valheim's HUD
+                // objects - Hud.UpdateStamina then threw NullReferenceExceptions every frame, which aborted
+                // Hud.Update before UpdateEvent and left the "The forest is moving" banner stuck on screen.
+                // The anchor is a persistent root instead; placement below is done in world terms anyway.
                 shipHudShip = ship;
-                Plugin.Log.LogDebug("Ship HUD attached to " + ship.name + " at mast '" + mast.name + "' (mast scale " +
-                                   mast.lossyScale.ToString("F2") + ", up " + mast.up.ToString("F2") + ").");
+                Plugin.Log.LogDebug("Ship HUD attached to " + ship.name + " at mast '" + mast.name + "' (persistent anchor)." +
+                                    " Mast scale " + mast.lossyScale.ToString("F2") + ", up " + mast.up.ToString("F2") + ".");
             }
             // Horizontally: out from the mast towards you. Vertically: centred ShipHudHeight from eye height (never
             // below 0.9 m above the deck/ship origin).
@@ -515,8 +519,7 @@ namespace ValheimVR
             float dist = Vector3.Distance(head.position, shipHudAnchor.position);
             float refDist = Plugin.ShipHudSizeDistance.Value;
             float grow = refDist > 0.1f ? Mathf.Clamp(dist / refDist, 1f, 4f) : 1f;
-            float parentScale = Mathf.Max(0.01f, ship.transform.lossyScale.x);
-            shipHudAnchor.localScale = Vector3.one * (grow / parentScale);
+            shipHudAnchor.localScale = Vector3.one * grow;
             if (shipHudLoggedFor != ship && dist > 0.5f)
             {
                 shipHudLoggedFor = ship;

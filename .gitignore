@@ -5,3 +5,5 @@ dist/
 .vs/
 .vscode/
 .idea/
+decomp/
+decomp_all/

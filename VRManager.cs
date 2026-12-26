@@ -262,6 +262,7 @@ namespace ValheimVR
                 Rig.position = new Vector3(feet.x, feet.y + smoothedEyeHeight + Plugin.HeightOffset.Value - Head.localPosition.y, feet.z)
                                - Rig.rotation * headFlat;
 
+                VRMenuWeapons.Hide();                   // the menu try-out weapon must not survive into the game
                 VRBody.Update(player, this);            // arms onto the controllers (after animation)
                 VRWeapons.Update(player, this, uiMode); // physical hits use the IK-placed weapon
                 VRBow.Update(this, uiMode);
@@ -282,6 +283,7 @@ namespace ValheimVR
             {
                 syncedPlayer = null; headBone = null;
                 VRWeapons.Reset(); VRBody.Reset(); VRBow.Reset(); VRBuild.Disable(); VRWristHud.Hide(); VRReticle.Hide(); VRInteract.Hide(); VRWristButtons.Hide();
+                VRMenuWeapons.Update(this);   // weapon try-out in the main menu (Fejd)
                 menuYawOffset += turn;
                 Rig.rotation = Quaternion.Euler(0f, anchor.eulerAngles.y + menuYawOffset, 0f);
                 Rig.position = anchor.position - Rig.rotation * Head.localPosition;

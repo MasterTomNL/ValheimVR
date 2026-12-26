@@ -4,7 +4,7 @@
 tracking, physical melee, a real two-handed bow, hand-aimed building, and a HUD that lives on your wrists like a
 watch, so there's nothing stuck to your face.
 
-Version 0.9.1 - made for Valheim 1.0.31.
+Version 0.9.2 - made for Valheim 1.0.31.
 
 ---
 

@@ -21,6 +21,8 @@ namespace ValheimVR
 
         /// <summary>A menu/inventory/map has the cursor (or we're in the main menu): laser on, combat buttons off.</summary>
         public bool UiMode { get; private set; }
+        /// <summary>While a menu is open: the laser currently points at the menu panel (drives scroll input).</summary>
+        public bool LaserHit { get; private set; }
 
         Camera uiCam;
         Transform panel;
@@ -493,6 +495,7 @@ namespace ValheimVR
                 hit = uv.x >= 0f && uv.x <= 1f && uv.y >= 0f && uv.y <= 1f;
             }
 
+            LaserHit = hit;
             laser.gameObject.SetActive(true);
             laser.SetPosition(0, origin);
             laser.SetPosition(1, hit ? ray.GetPoint(dist) : origin + dir * 1.5f);
@@ -591,6 +594,7 @@ namespace ValheimVR
 
         void HideLaser()
         {
+            LaserHit = false;
             uiEntered = false;
             if (vmouse != null && (mouseLeftDown || mouseRightDown)) SendMouse(false, false, 0f);
             if (laser != null) laser.gameObject.SetActive(false);
