@@ -16,7 +16,7 @@ namespace ValheimVR
     {
         public const string Guid = "local.valheimvr";
         public const string Name = "ValheimVR";
-        public const string Version = "0.9.4";
+        public const string Version = "0.9.3";
 
         internal static Plugin Instance;
         internal static ManualLogSource Log;
