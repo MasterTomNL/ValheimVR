@@ -16,7 +16,7 @@ namespace ValheimVR
     {
         public const string Guid = "local.valheimvr";
         public const string Name = "ValheimVR";
-        public const string Version = "0.9.2";
+        public const string Version = "0.9.3";
 
         internal static Plugin Instance;
         internal static ManualLogSource Log;
@@ -106,6 +106,10 @@ namespace ValheimVR
         internal static ConfigEntry<int> WristStatusPerRow;
         internal static ConfigEntry<bool> WristHotbar;
         internal static ConfigEntry<bool> WristMinimap;
+        internal static ConfigEntry<float> WristMinimapSize;
+        internal static ConfigEntry<Vector3> WristMinimapOffset;
+        internal static ConfigEntry<bool> WristHudRound;
+        internal static ConfigEntry<bool> WristAmmo;
         internal static ConfigEntry<bool> ShowAttackAnimations;
         internal static ConfigEntry<Vector3> BowRotationOffset;
         internal static ConfigEntry<Vector3> GrappleModelRotation;
@@ -208,7 +212,13 @@ namespace ValheimVR
                 "Status effect icons (buffs/debuffs) on your left wrist, under the food/hotbar.");
             WristStatusPerRow = Config.Bind("UI", "WristStatusPerRow", 5, "How many status effect icons fit on one row on your wrist before a new row starts.");
             WristHotbar = Config.Bind("UI", "WristHotbar", false, "Show the hotbar under the food on your left wrist (off = hotbar hidden; cycle with the right stick).");
-            WristMinimap = Config.Bind("UI", "WristMinimap", false, "The minimap on the inside of your right wrist (off = no small minimap at all; the full map still opens).");
+            WristMinimap = Config.Bind("UI", "WristMinimap", true, "A round minimap on your right-wrist watch, left of the forsaken power (off = no small minimap at all; the full map still opens).");
+            WristMinimapSize = Config.Bind("UI", "WristMinimapSize", 0.08f, "Diameter of the wrist minimap (metres).");
+            WristMinimapOffset = Config.Bind("UI", "WristMinimapOffset", new Vector3(-0.085f, -0.02f, 0f),
+                "Centre of the wrist minimap relative to the forsaken power button (metres): x = right, y = up, z = into your arm.");
+            WristAmmo = Config.Bind("UI", "WristAmmo", true, "Left watch: icon and count of the arrows/bolts you have selected.");
+            WristHudRound = Config.Bind("UI", "WristHudRound", true,
+                "Left watch: health and stamina as two arcs that form a circle, eitr as a thinner ring inside it. Off = straight bars. Restart the game after changing this.");
             InteractLaser = Config.Bind("Input", "InteractLaser", true,
                 "Point your right hand at chests, workbenches, beds, doors, items... to select them (beam + floating hover text), then press right B. Off = look at them instead.");
             InteractWhileBuilding = Config.Bind("Input", "InteractWhileBuilding", true,
@@ -330,6 +340,13 @@ namespace ValheimVR
                 // v0.9.1: quieter log.
                 PerfLog.Value = false;
                 cfgVersion.Value = 10;
+            }
+
+            if (cfgVersion.Value < 11)
+            {
+                // v0.9.3: the minimap is back, now round and part of the right watch (user preference).
+                WristMinimap.Value = true;
+                cfgVersion.Value = 11;
             }
 
             if (!Enabled.Value) { Logger.LogInfo("Disabled in config."); return; }

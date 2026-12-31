@@ -273,7 +273,7 @@ namespace ValheimVR
         static bool Touching(Player p, Vector3 a, Vector3 b, float radius, out Vector3 point)
         {
             point = b;
-            int n = Physics.OverlapCapsuleNonAlloc(a, b, radius, overlap, ~0, QueryTriggerInteraction.Collide);
+            int n = Physics.OverlapCapsuleNonAlloc(a, b, radius, overlap, AttackMask(), QueryTriggerInteraction.Ignore);   // only what the game's attack can hit too
             for (int i = 0; i < n; i++)
             {
                 var col = overlap[i];
@@ -281,10 +281,86 @@ namespace ValheimVR
                 if (col.GetComponentInParent<Player>() == p) continue;
                 var target = col.GetComponentInParent<IDestructible>();
                 if (target == null) continue;
-                point = col.bounds.ClosestPoint(b);
+                point = ContactPoint(col, a, b);
+                touched = target as Component;
                 return true;
             }
             return false;
+        }
+
+        static Component touched;
+
+        /// <summary>Where the blade (grip a, tip b) touches the collider: the spot on it closest to the blade.</summary>
+        static Vector3 ContactPoint(Collider col, Vector3 a, Vector3 b)
+        {
+            var mesh = col as MeshCollider;
+            if (mesh != null && !mesh.convex)
+            {
+                // ClosestPoint doesn't work on these meshes: see where the blade goes in.
+                var d = b - a; float len = d.magnitude;
+                RaycastHit hit;
+                if (len > 0.001f && col.Raycast(new Ray(a, d / len), out hit, len + 0.1f)) return hit.point;
+                return col.bounds.ClosestPoint(b);
+            }
+            Vector3 best = b; float bestD = float.MaxValue;
+            for (int i = 0; i <= 8; i++)
+            {
+                var s = Vector3.Lerp(b, a, i / 8f);   // from the tip: on a tie the blade counts, not the shaft
+                var c = col.ClosestPoint(s);
+                float d = (c - s).sqrMagnitude;
+                if (d < bestD - 1e-6f) { bestD = d; best = c; }
+            }
+            return best;
+        }
+
+        // ---- Valheim's melee attack searches a fan in front of the CHARACTER, up to the weapon's flat-screen range, and
+        // ignores the sideways part of the aim direction. A real swing reaches beside and beyond that, so touching a tree
+        // could cost stamina and still hit nothing. During a physical hit, point the search at the touched spot and make
+        // sure it reaches it.
+        static Attack physicalAttack;
+        static Vector3 physicalPoint;
+
+        [HarmonyPatch(typeof(Attack), "GetMeleeAttackDir")]
+        static class AimAtTouchPatch
+        {
+            static void Postfix(Attack __instance, Transform originJoint, ref Vector3 attackDir)
+            {
+                if (physicalAttack == null || !ReferenceEquals(__instance, physicalAttack)) return;
+                var p = Player.m_localPlayer;
+                if (p == null || originJoint == null) return;
+                // Same start point as Attack.DoMeleeAttack.
+                var from = originJoint.position + Vector3.up * __instance.m_attackHeight + p.transform.right * __instance.m_attackOffset;
+                var to = physicalPoint - from;
+                float dist = to.magnitude;
+                if (dist < 0.05f) return;
+                float range = __instance.m_attackRange;
+                attackDir = to / dist;
+                __instance.m_attackRange = Mathf.Max(range, dist + 0.3f);   // our own copy of the attack, not the weapon's
+                Plugin.Log.LogDebug("Physical hit: " + (touched != null ? touched.name : "?") + ", " + dist.ToString("F2") + " m away (weapon range " +
+                                   range.ToString("F2") + "), " + Vector3.Angle(p.transform.forward, attackDir).ToString("F0") + " deg from the character's facing.");
+            }
+        }
+
+        static readonly AccessTools.FieldRef<int> AttackMaskRef = AccessTools.StaticFieldRefAccess<int>(AccessTools.Field(typeof(Attack), "m_attackMask"));
+        static readonly AccessTools.FieldRef<int> AttackMaskTerrainRef = AccessTools.StaticFieldRefAccess<int>(AccessTools.Field(typeof(Attack), "m_attackMaskTerrain"));
+        static readonly AccessTools.FieldRef<int> AttackMaskCharactersRef = AccessTools.StaticFieldRefAccess<int>(AccessTools.Field(typeof(Attack), "m_attackMaskCharacters"));
+        static readonly AccessTools.FieldRef<int> HarvestRayMaskRef = AccessTools.StaticFieldRefAccess<int>(AccessTools.Field(typeof(Attack), "m_harvestRayMask"));
+        static readonly AccessTools.FieldRef<int> SnowShovelRayMaskRef = AccessTools.StaticFieldRefAccess<int>(AccessTools.Field(typeof(Attack), "m_snowShovelRayMask"));
+        /// <summary>
+        /// The layers melee can hit. Valheim fills these in when the first normal (animated) attack of the session starts,
+        /// which physical hits never do: until then they would hit nothing at all. Same layers as Attack.Start.
+        /// </summary>
+        static int AttackMask()
+        {
+            if (AttackMaskRef() == 0)
+            {
+                AttackMaskRef() = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "piece_nonsolid", "character", "character_net", "character_ghost", "hitbox", "character_noenv", "vehicle");
+                AttackMaskTerrainRef() = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "piece_nonsolid", "terrain", "character", "character_net", "character_ghost", "hitbox", "character_noenv", "vehicle");
+                AttackMaskCharactersRef() = LayerMask.GetMask("character", "character_net", "character_ghost", "hitbox", "character_noenv", "vehicle");
+                HarvestRayMaskRef() = LayerMask.GetMask("piece", "piece_nonsolid", "item");
+                SnowShovelRayMaskRef() = LayerMask.GetMask("piece", "piece_nonsolid", "item", "terrain");
+            }
+            return AttackMaskRef();
         }
 
         static void Hit(Player p, ItemDrop.ItemData weapon, Vector3 point)
@@ -300,9 +376,10 @@ namespace ValheimVR
             var origin = p.transform.position + Vector3.up * 1.2f;
             AimOverride = (point - origin).normalized;
             var atk = cfg.Clone();
+            physicalAttack = atk; physicalPoint = point;
             try { atk.StartWithoutAnimation(p, Body(p), VisEq(p), weapon, 0f); }
             catch (System.Exception e) { Plugin.Log.LogWarning("Physical hit failed: " + e.Message); }
-            finally { AimOverride = null; }
+            finally { AimOverride = null; physicalAttack = null; }
 
             float cost = cfg.m_attackStamina;
             try { if (GetAttackStamina != null) cost = (float)GetAttackStamina.Invoke(atk, null); } catch { }

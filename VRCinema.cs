@@ -8,6 +8,8 @@ namespace ValheimVR
     /// Cutscenes (boss dreams after sleeping, biome/intro cinematics). Valheim plays them with a VideoPlayer drawing
     /// to its own camera, which the headset never sees. While one plays we redirect the video into a texture and
     /// show it on a big screen in a dark room in front of you. Subtitles appear on the UI panel. Press A to skip.
+    /// The new-character intro ("Long ago, the Allfather Oden...") is not a video but text on the game UI: it gets the
+    /// same dark room, with the UI panel itself as the screen.
     /// </summary>
     internal static class VRCinema
     {
@@ -39,10 +41,18 @@ namespace ValheimVR
         {
             var cm = CinematicsManager.s_instance;
             bool playing = Plugin.VRCinema.Value && cm != null && cm.m_videoPlayer != null && CinematicsManager.IsPlaying();
+            bool active = playing || (Plugin.VRCinema.Value && TextIntro());
             if (playing) Hook(cm.m_videoPlayer);
-            if (playing && !Active) { Place(vr); Plugin.Log.LogDebug("Cutscene: showing on the VR cinema screen."); }
-            Active = playing;
+            if (active && !Active) { Place(vr); Plugin.Log.LogDebug("Cutscene (" + (playing ? "video" : "intro text") + "): VR cinema on."); }
+            Active = active;
             if (screen != null && screen.gameObject.activeSelf != playing) screen.gameObject.SetActive(playing);
+        }
+
+        /// <summary>The scrolling intro text is on screen (it ends before the Valkyrie flight, which you see normally).</summary>
+        static bool TextIntro()
+        {
+            var tv = TextViewer.instance;
+            return tv != null && tv.m_introRoot != null && tv.m_introRoot.activeInHierarchy && TextViewer.IsShowingIntro();
         }
 
         static void Hook(VideoPlayer vp)

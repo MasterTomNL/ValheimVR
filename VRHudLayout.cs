@@ -7,7 +7,7 @@ namespace ValheimVR
     /// <summary>
     /// VR-friendly HUD: moves pieces of Valheim's flat HUD onto your arms and hides the rest of the clutter.
     ///  - Left wrist (under the health/stamina/eitr bars): food icons and the hotbar.
-    ///  - Right wrist: the minimap.
+    ///  - Right wrist: the round minimap (VRWristMap).
     ///  - Hidden from the floating panel: health panel, stamina/eitr/adrenaline bars (shown on the wrist instead).
     /// The game's own UI objects are re-parented onto small world-space canvases, so they keep updating normally.
     /// </summary>
@@ -41,7 +41,7 @@ namespace ValheimVR
                     var bar = FindHotbar(hud);
                     if (bar != null)
                     {
-                        if (Plugin.WristHotbar.Value) Move("hotbar", (RectTransform)bar.transform, hud, left, new Vector3(0f, -0.065f, 0f), 0.16f);
+                        if (Plugin.WristHotbar.Value) Move("hotbar", (RectTransform)bar.transform, hud, left, new Vector3(0f, -0.065f - VRWristHud.ExtraHeight, 0f), 0.16f);
                         else Hide(bar.gameObject);   // hotbar off: not on the wrist, not on the panel
                     }
                     if (Plugin.WristStatusEffects.Value)
@@ -64,8 +64,16 @@ namespace ValheimVR
                     Hide(Minimap.instance.m_smallRoot);   // small minimap off entirely (the full map still opens with the map button)
                 if (Plugin.WristMinimap.Value && Minimap.instance != null && Minimap.instance.m_smallRoot != null)
                 {
-                    if (rightRoot == null) BuildRightRoot(vr.RightHand);
-                    Move("minimap", (RectTransform)Minimap.instance.m_smallRoot.transform, Minimap.instance, rightRoot, Vector3.zero, 0.13f);
+                    // Watch layout: part of the right watch, left of the power button. Old layout: inside of the wrist.
+                    bool watch = Plugin.WristHudWatch.Value;
+                    if (watch) { if (rightTop == null) BuildRightTop(vr.RightHand); }
+                    else if (rightRoot == null) BuildRightRoot(vr.RightHand);
+                    var parent = watch ? rightTop : rightRoot;
+                    var pos = watch ? Plugin.WristMinimapOffset.Value : Vector3.zero;
+                    float size = Mathf.Clamp(Plugin.WristMinimapSize.Value, 0.03f, 0.3f);
+                    Move("minimap", (RectTransform)Minimap.instance.m_smallRoot.transform, Minimap.instance, parent, pos, size * VRWristMap.FrameToMap);
+                    Moved mm;
+                    if (moved.TryGetValue("minimap", out mm)) VRWristMap.Update(Minimap.instance, mm.canvas.transform, parent, pos, size);
                 }
                 if (Plugin.ShipHudInView.Value && hud.m_shipHudRoot != null)
                 {
@@ -101,14 +109,15 @@ namespace ValheimVR
                         if (moved.TryGetValue("shiphud", out sh) && sh.canvas != null) sh.canvas.gameObject.SetActive(false);
                     }
                 }
-                if (Plugin.WristPowerButton.Value || Plugin.WristQuickUse.Value)
+                bool rightButtons = Plugin.WristPowerButton.Value || Plugin.WristQuickUse.Value;
+                if (rightButtons && rightTop == null) BuildRightTop(vr.RightHand);
+                if (rightTop != null)
                 {
-                    if (rightTop == null) BuildRightTop(vr.RightHand);
                     // Looking at the back of the right watch: hide it (and its buttons can't be pressed).
                     bool rightShow = vr.RightHand.gameObject.activeInHierarchy && VRWristHud.FacingHead(rightTop, vr, ref rightFacing);
                     if (rightTop.gameObject.activeSelf != rightShow) rightTop.gameObject.SetActive(rightShow);
                     if (Plugin.WristPowerButton.Value && hud.m_gpRoot != null) Move("power", hud.m_gpRoot, hud, rightTop, Vector3.zero, 0.07f);
-                    VRWristButtons.Update(p, hud, vr, rightTop, Plugin.WristPowerButton.Value ? hud.m_gpRoot : null);
+                    if (rightButtons) VRWristButtons.Update(p, hud, vr, rightTop, Plugin.WristPowerButton.Value ? hud.m_gpRoot : null);
                 }
                 HideFlatBars(hud);
             }
@@ -218,7 +227,7 @@ namespace ValheimVR
             if (hud.m_statusEffectListRoot == null) return;
             var rt = (RectTransform)hud.m_statusEffectListRoot.transform;
             // Below the bars + food + hotbar. Positive local y runs towards the hand (deeper down the forearm).
-            float y = -(Plugin.WristHotbar.Value ? 0.1f : 0.025f);   // right under the bars (eaten foods are on the right wrist)
+            float y = -(Plugin.WristHotbar.Value ? 0.1f : 0.025f) - VRWristHud.ExtraHeight;   // right under the bars (eaten foods are on the right wrist)
             Move("statuseffects", rt, hud, leftWrist, new Vector3(0f, y, 0f), 0.14f);
             // The game lays these icons out for a corner-of-screen list; on the wrist they stack tightly.
             rt.anchoredPosition = Vector2.zero;

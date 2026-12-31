@@ -4,7 +4,7 @@
 tracking, physical melee, a real two-handed bow, hand-aimed building, and a HUD that lives on your wrists like a
 watch, so there's nothing stuck to your face.
 
-Version 0.9.2 - made for Valheim 1.0.31.
+Version 0.9.3 - made for Valheim 1.0.31.
 
 ---
 
@@ -26,10 +26,10 @@ Version 0.9.2 - made for Valheim 1.0.31.
 - Spears, magic and other ranged attacks aim with your controller.
 
 **Wrist watches instead of a flat HUD**
-- **Left wrist:** health, stamina and eitr bars (with notches and numbers), and your status effects in rows below
-  them. Look at the watch to see the effect names and timers. With a shield equipped it moves to the palm side of
+- **Left wrist:** health and stamina as two arcs that form a circle (with notches and numbers), eitr as a thinner
+  ring inside it, a counter for the arrows or bolts you have selected, and your status effects in rows below. Look at the watch to see the effect names and timers. With a shield equipped it moves to the palm side of
   your wrist so the shield doesn't block it.
-- **Right wrist:** your forsaken power, a quick-eat food button and a potion button (press them with your left
+- **Right wrist:** a round minimap, your forsaken power, a quick-eat food button and a potion button (press them with your left
   fingertip), and the foods you've eaten with their time left.
 - The watches only appear when you bring your wrist up close and look at it, just like checking a real watch.
 
@@ -168,6 +168,10 @@ changing it. The most useful settings:
 | `[UI] SteamVRKeyboard` | false | Use SteamVR's keyboard instead of the mod's own (keys didn't reach the game with SteamVR 2.19.7) |
 | `[UI] MenuWindowGap` | 0.02 | Main menu: space between the world list and the campfire (larger = further left) |
 | `[UI] WristHudWatch` | true | Watch-style wrist HUDs (false = older forearm layout) |
+| `[UI] WristHudRound` | true | Health and stamina as arcs around a circle (false = straight bars; needs a restart) |
+| `[UI] WristAmmo` | true | Count of your selected arrows/bolts on the left watch |
+| `[UI] WristMinimap` | true | Round minimap on the right watch |
+| `[UI] WristMinimapSize` / `WristMinimapOffset` | 0.08 / -0.085, -0.02, 0 | Diameter and position of the wrist minimap (metres) |
 | `[UI] WristStatusPerRow` | 5 | Status effects per row on the left watch |
 | `[UI] ShipHudInView` | true | Wind/rudder indicator on the ship's mast |
 | `[UI] ShipHudDistance` | 0.25 | How far the mast indicator sits out from the mast towards you (metres) |

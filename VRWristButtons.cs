@@ -124,11 +124,10 @@ namespace ValheimVR
             count = new GameObject("Count", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
             count.transform.SetParent(go.transform, false);
             count.rectTransform.sizeDelta = new Vector2(96f, 96f);
-            if (hud != null && hud.m_gpName != null) count.font = hud.m_gpName.font;
+            VRWristHud.UseGameFont(count, hud);
             count.fontSize = 30f;
             count.alignment = TextAlignmentOptions.BottomRight;
             count.color = Color.white;
-            count.outlineWidth = 0.2f;
             return go.transform;
         }
 
@@ -278,7 +277,7 @@ namespace ValheimVR
             var tris = new int[seg * 6];
             for (int i = 0; i < seg; i++)
             {
-                int o = i * 6, v = i * 2;
+                int o = i * 6, v = i;
                 tris[o] = v; tris[o + 1] = n + v; tris[o + 2] = v + 1;
                 tris[o + 3] = v + 1; tris[o + 4] = n + v; tris[o + 5] = n + v + 1;
             }
