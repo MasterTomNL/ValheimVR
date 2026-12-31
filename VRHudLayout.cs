@@ -381,6 +381,28 @@ namespace ValheimVR
             }
         }
 
+        /// <summary>
+        /// The forsaken power's icon. While the power is cooling down Valheim gives it a colour with zero alpha, a code for
+        /// its own GUI shader (Custom/LitGui) to draw it greyed out. On the wrist that means no icon at all, so use the
+        /// normal UI material and dim the icon ourselves.
+        /// </summary>
+        [HarmonyPatch(typeof(Hud), "UpdateGuardianPower")]
+        static class PowerIconPatch
+        {
+            static void Postfix(Hud __instance, Player player)
+            {
+                Moved m;
+                if (!moved.TryGetValue("power", out m) || m.rt != __instance.m_gpRoot) return;   // still on the flat HUD
+                var icon = __instance.m_gpIcon;
+                if (icon == null || player == null) return;
+                StatusEffect se; float cooldown;
+                player.GetGuardianPowerHUD(out se, out cooldown);
+                if (se == null) return;
+                if (icon.material != icon.defaultMaterial) icon.material = null;
+                icon.color = cooldown > 0f ? new Color(0.45f, 0.45f, 0.45f, 1f) : Color.white;
+            }
+        }
+
         static CanvasGroup rightFade;
 
         /// <summary>The wrist minimap only shows while you look at it (wrist turned towards your face).</summary>
