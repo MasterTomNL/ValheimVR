@@ -16,7 +16,7 @@ namespace ValheimVR
     {
         public const string Guid = "local.valheimvr";
         public const string Name = "ValheimVR";
-        public const string Version = "0.9.3";
+        public const string Version = "0.9.4";
 
         internal static Plugin Instance;
         internal static ManualLogSource Log;
@@ -107,6 +107,7 @@ namespace ValheimVR
         internal static ConfigEntry<bool> WristHotbar;
         internal static ConfigEntry<bool> WristMinimap;
         internal static ConfigEntry<float> WristMinimapSize;
+        internal static ConfigEntry<float> WristMinimapZoomOut;
         internal static ConfigEntry<Vector3> WristMinimapOffset;
         internal static ConfigEntry<bool> WristHudRound;
         internal static ConfigEntry<bool> WristAmmo;
@@ -214,6 +215,7 @@ namespace ValheimVR
             WristHotbar = Config.Bind("UI", "WristHotbar", false, "Show the hotbar under the food on your left wrist (off = hotbar hidden; cycle with the right stick).");
             WristMinimap = Config.Bind("UI", "WristMinimap", true, "A round minimap on your right-wrist watch, left of the forsaken power (off = no small minimap at all; the full map still opens).");
             WristMinimapSize = Config.Bind("UI", "WristMinimapSize", 0.08f, "Diameter of the wrist minimap (metres).");
+            WristMinimapZoomOut = Config.Bind("UI", "WristMinimapZoomOut", 3f, "Touching the wrist minimap with your left hand zooms it out by this factor; touching it again zooms back in.");
             WristMinimapOffset = Config.Bind("UI", "WristMinimapOffset", new Vector3(-0.085f, -0.02f, 0f),
                 "Centre of the wrist minimap relative to the forsaken power button (metres): x = right, y = up, z = into your arm.");
             WristAmmo = Config.Bind("UI", "WristAmmo", true, "Left watch: icon and count of the arrows/bolts you have selected.");

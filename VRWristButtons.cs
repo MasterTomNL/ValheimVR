@@ -22,6 +22,7 @@ namespace ValheimVR
         static readonly List<Button> buttons = new List<Button>();
         static Transform root;
         static bool armed = true;
+        static Button pressed;             // the last button pressed
         const float SlotScale = 0.0004f;   // 100 px canvas -> 4 cm
 
         // Quick-use slots (our own small UI: icon + count)
@@ -48,7 +49,18 @@ namespace ValheimVR
             buttons[0].enabled = () => Plugin.WristPowerButton.Value && powerUi != null && powerUi.gameObject.activeInHierarchy;
 
             UpdateEaten(p);
+            buttons[1].t = VRWristMap.TouchTarget;
             Touch(vr);
+        }
+
+        /// <summary>Distance from a point to a button: its centre, or for the map the nearest spot on a disc inside its edge.</summary>
+        static float TouchDistance(Button b, Vector3 point)
+        {
+            Vector3 d = point - b.t.position;
+            if (b.name != "map") return d.magnitude;
+            float depth = Vector3.Dot(d, b.t.forward);
+            float beside = (d - b.t.forward * depth).magnitude - Mathf.Max(0f, VRWristMap.Radius - 0.025f);
+            return new Vector2(Mathf.Max(0f, beside), depth).magnitude;
         }
 
         class Eaten { public Transform t; public Image icon; public TextMeshProUGUI time; }
@@ -77,6 +89,7 @@ namespace ValheimVR
             root = wristTop;
             buttons.Clear();
             buttons.Add(new Button { name = "power", press = () => VRInput.PowerPressFrame = Time.frameCount + 1 });
+            buttons.Add(new Button { name = "map", enabled = () => true, press = VRWristMap.ToggleZoom });
             // Watch layout: a row along the arm (local +x, away from the hand). Old layout: down the forearm (-y).
             Vector3 step = Plugin.WristHudWatch.Value ? new Vector3(0.058f, 0f, 0f) : new Vector3(0f, -Spacing, 0f);
             foodT = MakeSlot(wristTop, "VRQuickFood", step, hud, out foodIcon, out foodCount);
@@ -183,7 +196,7 @@ namespace ValheimVR
             foreach (var b in buttons)
             {
                 if (b.t == null || !b.t.gameObject.activeInHierarchy || b.enabled == null || !b.enabled()) continue;   // hidden watch: not pressable
-                float d = Vector3.Distance(tip.position, b.t.position);
+                float d = TouchDistance(b, tip.position);
                 if (d < bestD) { bestD = d; best = b; }
             }
             if (!handOk) best = null;
@@ -191,14 +204,17 @@ namespace ValheimVR
             // Highlight the targeted button (re-applied every frame: the power button's size is reset by the HUD layout).
             foreach (var b in buttons)
             {
-                if (b.t == null) continue;
+                if (b.t == null || b.name == "map") continue;   // the map keeps its size (its rim is separate)
                 if (b.name == "power") { if (b == best) b.t.localScale *= 1.2f; }
                 else b.t.localScale = Vector3.one * (SlotScale * (b == best ? 1.2f : 1f));
             }
 
+            // Your hand can pass over the map on its way to the other buttons: that must not block them.
+            if (!armed && best != null && best != pressed && pressed != null && pressed.name == "map") armed = true;
             if (best != null && armed && bestD < 0.022f)
             {
                 armed = false;
+                pressed = best;
                 best.press();
                 VRInput.Haptic(true, 0.04f, 160f, 0.6f);
                 VRInput.Haptic(false, 0.04f, 160f, 0.6f);

@@ -515,8 +515,10 @@ namespace ValheimVR
             if (!uiEntered) { uiEntered = true; holdLeft = click; holdRight = rightClick; }
             if (holdLeft) { if (click) click = false; else holdLeft = false; }
             if (holdRight) { if (rightClick) rightClick = false; else holdRight = false; }
+            // Large map: left A = middle click, which pings the spot the laser points at (Minimap.OnMapMiddleClick).
+            bool middleDown = VRInput.ActionDown("crouch") && Minimap.instance != null && Minimap.instance.m_mode == Minimap.MapMode.Large;
             // Our keyboard is in front of the panel: it gets the laser first, and the game's mouse stays still.
-            if (VRKeyPanel.Visible && !mouseLeftDown && !mouseRightDown && VRKeyPanel.Point(origin, dir, click && !wasClicking, laserLeft, out var keyPoint, out var keyRot))
+            if (VRKeyPanel.Visible && !mouseLeftDown && !mouseRightDown && !mouseMiddleDown && VRKeyPanel.Point(origin, dir, click && !wasClicking, laserLeft, out var keyPoint, out var keyRot))
             {
                 if (click) holdLeft = true;   // one key per press; dragging off the keyboard doesn't click what's behind it
                 laser.SetPosition(1, keyPoint);
@@ -554,7 +556,8 @@ namespace ValheimVR
             // Don't start a click off-panel, but always deliver releases so nothing stays stuck down.
             bool left = click && (hit || mouseLeftDown), right = rightClick && (hit || mouseRightDown);
             float scroll = hit && Mathf.Abs(VRInput.Turn.y) > 0.2f ? VRInput.Turn.y * Plugin.UiScrollSpeed.Value : 0f;
-            SendMouse(left, right, scroll);
+            bool middle = mouseMiddleDown ? VRInput.Action("crouch") : middleDown && hit;
+            SendMouse(left, right, scroll, middle);
 
             if (!loggedModule && EventSystem.current != null && EventSystem.current.currentInputModule != null)
             {
@@ -576,16 +579,17 @@ namespace ValheimVR
 
         Vector2 lastPointerPos, smoothPos, pinPos;
         bool smoothValid, pinned, wasPressed;
-        bool mouseLeftDown, mouseRightDown;
+        bool mouseLeftDown, mouseRightDown, mouseMiddleDown;
 
-        void SendMouse(bool left, bool right, float scroll)
+        void SendMouse(bool left, bool right, float scroll, bool middle = false)
         {
             var state = new MouseState { position = lastPointerPos, delta = Vector2.zero, scroll = new Vector2(0f, scroll) }
                 .WithButton(MouseButton.Left, left)
-                .WithButton(MouseButton.Right, right);
+                .WithButton(MouseButton.Right, right)
+                .WithButton(MouseButton.Middle, middle);
             InputSystem.QueueStateEvent(vmouse, state);
             if (Mouse.current != vmouse) vmouse.MakeCurrent();
-            mouseLeftDown = left; mouseRightDown = right;
+            mouseLeftDown = left; mouseRightDown = right; mouseMiddleDown = middle;
         }
 
         readonly List<RaycastResult> uiHits = new List<RaycastResult>();
@@ -596,7 +600,7 @@ namespace ValheimVR
         {
             LaserHit = false;
             uiEntered = false;
-            if (vmouse != null && (mouseLeftDown || mouseRightDown)) SendMouse(false, false, 0f);
+            if (vmouse != null && (mouseLeftDown || mouseRightDown || mouseMiddleDown)) SendMouse(false, false, 0f);
             if (laser != null) laser.gameObject.SetActive(false);
             if (dot != null) dot.gameObject.SetActive(false);
             wasClicking = false;

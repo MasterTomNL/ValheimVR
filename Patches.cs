@@ -331,6 +331,23 @@ namespace ValheimVR
         }
     }
 
+    // ---- Large map: clicks (pins, pings, removing pins, dragging) landed in the top-right corner of the visible map.
+    // Minimap converts the pointer position with a null camera, which is only right for overlay canvases. Ours are
+    // rendered by the UI camera, so the result was far outside the map and got clamped to its corner.
+    // Fill in the canvas's own camera whenever a caller passes none.
+    [HarmonyPatch(typeof(RectTransformUtility), nameof(RectTransformUtility.ScreenPointToLocalPointInRectangle))]
+    static class RectTransformUtility_ScreenPointToLocal_CanvasCamera
+    {
+        static void Prefix(RectTransform rect, ref Camera cam)
+        {
+            if (cam != null || rect == null) return;
+            var canvas = rect.GetComponentInParent<Canvas>();
+            if (canvas == null) return;
+            canvas = canvas.rootCanvas;
+            if (canvas.renderMode == RenderMode.ScreenSpaceCamera) cam = canvas.worldCamera;
+        }
+    }
+
     // ---- Main menu > Cinematics: vanilla instantiates each entry at the scene root and then sets transform.parent
     // (world position kept). On a flat overlay canvas that's harmless; on our camera-space VR canvas the entries end
     // up at a wrong depth/rotation, outside what the UI camera sees, so the list looked empty. The layout group only

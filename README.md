@@ -4,7 +4,7 @@
 tracking, physical melee, a real two-handed bow, hand-aimed building, and a HUD that lives on your wrists like a
 watch, so there's nothing stuck to your face.
 
-Version 0.9.3 - made for Valheim 1.0.31.
+Version 0.9.4 - made for Valheim 1.0.31.
 
 ---
 
@@ -29,7 +29,7 @@ Version 0.9.3 - made for Valheim 1.0.31.
 - **Left wrist:** health and stamina as two arcs that form a circle (with notches and numbers), eitr as a thinner
   ring inside it, a counter for the arrows or bolts you have selected, and your status effects in rows below. Look at the watch to see the effect names and timers. With a shield equipped it moves to the palm side of
   your wrist so the shield doesn't block it.
-- **Right wrist:** a round minimap, your forsaken power, a quick-eat food button and a potion button (press them with your left
+- **Right wrist:** a round minimap (touch it with your left hand to zoom out, again to zoom back in), your forsaken power, a quick-eat food button and a potion button (press them with your left
   fingertip), and the foods you've eaten with their time left.
 - The watches only appear when you bring your wrist up close and look at it, just like checking a real watch.
 
@@ -42,7 +42,7 @@ Version 0.9.3 - made for Valheim 1.0.31.
 - **Continue** button in the main menu: jumps straight back into the character and world you last played, without
   going through the character and world screens (less pointing at menus with the laser). If there's no previous
   character or world, the normal selection screen opens instead.
-- All menus, the inventory and the map appear on a floating panel you point at with a laser. The map gets a bigger panel and a bigger arrow for you; while it's open the left stick moves the map.
+- All menus, the inventory and the map appear on a floating panel you point at with a laser. The map gets a bigger panel and a bigger arrow for you; while it's open the left stick moves the map, and right B, left B or the left trackpad closes it. The bar at the bottom shows the controller buttons (for the default Index bindings).
 - **Laser keyboard:** select a text box (server password, signs, portals, pet names, search...) and a keyboard appears
   in front of you. Point at a key and pull the trigger. Shift once = one capital or symbol, twice = locked.
 - Added some quality of life fixes in the UI.
@@ -106,11 +106,11 @@ switch VR off without removing anything.
 |---|---|---|---|
 | Left stick | move; riding: drive and steer the animal | move | |
 | Left stick click | run | run | |
-| Left trackpad press | map | map | |
+| Left trackpad press | map | map | map: close |
 | Left trackpad swipe up/down | | previous / next snap point | |
 | Left trackpad touch (thumb resting, no click) | | free placement while touching | |
 | Left trigger | block | remove piece | click (left laser) |
-| Left A / B | crouch / inventory | crouch / inventory | |
+| Left A / B | crouch / inventory | crouch / inventory | map: A pings, B closes it |
 | Right stick left/right | snap turn (or smooth turn) | snap turn | |
 | Right stick up/down | next / previous item in your hotbar (not while riding) | next / previous item | scroll |
 | Right stick click | pause menu | pause menu | |
@@ -118,7 +118,7 @@ switch VR off without removing anything.
 | Right trackpad press | secondary attack (pointing at a tamed creature: put your saddle on it) | build menu | right-click |
 | Right trackpad touch (no click) | | | inventory: split a stack when you click it, craft 5 at once |
 | Right trackpad swipe up/down | | rotate piece | |
-| Right A / B | jump / interact | jump / interact | |
+| Right A / B | jump / interact | jump / interact | A: right-click; map: B closes it |
 | Right grip | grab the bow string | | |
 
 - **Melee:** swing the weapon into what you want to hit.
@@ -171,6 +171,7 @@ changing it. The most useful settings:
 | `[UI] WristHudRound` | true | Health and stamina as arcs around a circle (false = straight bars; needs a restart) |
 | `[UI] WristAmmo` | true | Count of your selected arrows/bolts on the left watch |
 | `[UI] WristMinimap` | true | Round minimap on the right watch |
+| `[UI] WristMinimapZoomOut` | 3 | How far the wrist minimap zooms out when you touch it |
 | `[UI] WristMinimapSize` / `WristMinimapOffset` | 0.08 / -0.085, -0.02, 0 | Diameter and position of the wrist minimap (metres) |
 | `[UI] WristStatusPerRow` | 5 | Status effects per row on the left watch |
 | `[UI] ShipHudInView` | true | Wind/rudder indicator on the ship's mast |

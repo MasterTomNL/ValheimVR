@@ -53,6 +53,7 @@ namespace ValheimVR
         // so picking a piece doesn't immediately place it.
         static readonly HashSet<string> heldFromUi = new HashSet<string>();
         static bool wasUiMode;
+        static bool mapOpen;          // the large map was open when this frame's buttons were read
         static float lastBuildMenuPress = -10f;
 
         // These must not leak into the game while the laser pointer is driving a menu.
@@ -117,6 +118,10 @@ namespace ValheimVR
             if (!OpenVR.System.IsInputAvailable() || (OpenVR.Overlay != null && OpenVR.Overlay.IsDashboardVisible())) ui = true;
             if (wasUiMode && !ui) foreach (var a in DigitalActions) if (now[a]) heldFromUi.Add(a);
             wasUiMode = ui;
+            // Right B / left B close the large map (see Down). Still held after that: no interact / inventory until released.
+            bool wasMapOpen = mapOpen;
+            mapOpen = Minimap.instance != null && Minimap.instance.m_mode == Minimap.MapMode.Large;
+            if (wasMapOpen && !mapOpen) { ConsumeUntilReleased("use"); ConsumeUntilReleased("inventory"); }
             if (heldFromUi.Count > 0) heldFromUi.RemoveWhere(a => !now[a]);
 
             LeftAim = ReadPose(aimL);
@@ -169,6 +174,7 @@ namespace ValheimVR
             bool ui = VRUI.Instance != null && VRUI.Instance.UiMode;
             if (valheimButton == "Jump" && VRCinema.Active) return true;   // A skips a cutscene
             if (CombatButtons.Contains(valheimButton) && ui) return false;
+            if (mapOpen && (valheimButton == "Use" || valheimButton == "Inventory")) return false;   // these close the map
             // Spear: touching the right trackpad switches grips (VRWeapons) and its click does nothing; the right trigger
             // stabs, or throws in the throw grip.
             if (VRWeapons.SpearInRightHand && Plugin.SpearThrowGrip.Value && !ui)
@@ -216,6 +222,8 @@ namespace ValheimVR
             if (VRBuild.Active && b == "Remove") return ActionDown("block");
             if (b == "TabLeft" && Time.frameCount == VRBuild.PrevSnapFrame) return true;    // Player.UpdatePlacementGhost: previous snap point
             if (b == "TabRight" && Time.frameCount == VRBuild.NextSnapFrame) return true;   // next snap point
+            // Large map: right B and left B close it, like the left trackpad (Minimap.Update toggles the map on "Map").
+            if (b == "Map" && mapOpen && (ActionDown("use") || ActionDown("inventory"))) return true;
             string a;
             if (!(Map(b, out a) && now[a] && !prev[a])) return false;
             if (b == "BuildMenu")

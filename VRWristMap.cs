@@ -18,9 +18,28 @@ namespace ValheimVR
         static Minimap setUpFor;
         static Transform rim;
 
+        static Transform canvasT;
+        static float diameter, nearZoom;
+
+        /// <summary>The map's canvas while the map is shown on the wrist, else null (touch target of VRWristButtons).</summary>
+        public static Transform TouchTarget =>
+            Plugin.WristMinimap.Value && setUpFor != null && setUpFor == Minimap.instance && setUpFor.m_smallRoot.activeSelf ? canvasT : null;
+        public static float Radius => diameter * 0.5f;
+
+        /// <summary>Switch between the game's normal minimap zoom and zoomed out.</summary>
+        public static void ToggleZoom()
+        {
+            var map = Minimap.instance;
+            if (map == null || setUpFor != map) return;
+            float far = nearZoom * Mathf.Clamp(Plugin.WristMinimapZoomOut.Value, 1.5f, 20f);
+            map.SmallZoom = map.SmallZoom > Mathf.Sqrt(nearZoom * far) ? nearZoom : far;
+        }
+
         public static void Update(Minimap map, Transform canvas, Transform parent, Vector3 pos, float size)
         {
-            if (setUpFor != map) { setUpFor = map; SetUp(map); }
+            if (setUpFor != map) { setUpFor = map; nearZoom = map.SmallZoom; SetUp(map); }
+            canvasT = canvas;
+            diameter = size;
             canvas.localPosition = pos;
 
             if (rim == null)
